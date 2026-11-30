@@ -48,7 +48,12 @@ try {
 
     $rol = $usuario['Rol'] ?? $usuario['rol'] ?? '';
 
+    session_regenerate_id(true); // nuevo identificador de sesion despues de iniciar sesion 
+    
+
     $_SESSION['rol'] = strtolower((string) $rol);
+    $_SESSION['IdUsuario'] = $usuario['IdUsuario'];
+    $_SESSION['IdEmpresa'] = $usuario['IdEmpresa'];
 
     echo json_encode([
         'success' => true,

@@ -10,8 +10,62 @@ const cantidadVenta = document.getElementById("cantidadVenta");
 const precioVenta = document.getElementById("precioVenta");
 const metodoVenta = document.getElementById("metodoVenta");
 
+
+async function cargarDatosVentas() {
+    try{
+
+        const respuesta = await fetch ("../Modelos/obtenerDatosVentas.php");
+        const resultado = await respuesta.json();
+
+        if(!resultado.success){
+            alert("No se pudieron cargar los datos");
+            return;
+        }
+
+        clienteVenta.innerHTML = '<option value = "">Seleccionar cliente</option>';
+        
+        resultado.clientes.forEach((cliente)=> {
+            const opcion = document.createElement("option");
+
+            opcion.value = cliente.IdCliente;
+            opcion.textContent = cliente.Nombre + "" + cliente.Apellido;
+            clienteVenta.appendChild(opcion);
+        });
+
+        // Cargar los productos en el select
+        productoVenta.innerHTML = '<option value="">Seleccionar producto</option>';
+
+        resultado.productos.forEach((producto)=>{
+            const opcion = document.createElement("option");
+
+            opcion.value = producto.IdProducto;
+            opcion.textContent = producto.Nombre;
+            opcion.dataset.precio = producto.PrecioVenta;
+
+            productoVenta.appendChild(opcion);
+        });
+    }catch(error){
+        console.error("Error al cargar los clientes:", error);
+        alert("Error al cargar los clientes");
+    }
+    
+}
+
+
+cargarDatosVentas();
+//rellenar precio automatic
+productoVenta.addEventListener("change", () =>{
+    const productoSeleccionado = productoVenta.options[productoVenta.selectedIndex];
+
+    const precio = productoSeleccionado.dataset.precio;
+
+    precioVenta.value = precio || "";
+});
+
+
+
 //registrar una nueva venta 
-formularioVenta.addEventListener("submit", (event) => { //submit es para detectar cuando se envia el formulario 
+formularioVenta.addEventListener("submit", async (event) => { //submit es para detectar cuando se envia el formulario 
     event.preventDefault(); //evita que la pagina se recargue
 
     const cliente = clienteVenta.value; //el.value obtiene e, valor escrito en un campo
@@ -20,6 +74,24 @@ formularioVenta.addEventListener("submit", (event) => { //submit es para detecta
     const precio = parseFloat(precioVenta.value); // parseFloat pasa de valor a numero decimal
     const metodo = metodoVenta.value;
 
+    const respuesta = await fetch( "../Modelos/guardarVentas.php",{
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body:JSON.stringify({
+            cliente: cliente,
+            producto: producto,
+            cantidad: cantidad,
+            metodoPago: metodo
+        })
+    });
+
+    const resultado = await respuesta.json();
+    if(!respuesta.ok || !resultado.success){
+        alert(resultado.mensaje || "No se pudo registrar la venta");
+        return;
+    }
     const total = cantidad * precio; //calcula el valor total de la venta
 
     const numeroVenta = tablaVentas.rows.length + 1; //cuenta las filas que existen en la tabla
