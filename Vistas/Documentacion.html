@@ -1,207 +1,198 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WIPACER - Gestión Documental</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <style>
-        :root {
-            --wipacer-primary: #6F9FCB;
-            --wipacer-secondary: #9B91C9;
-            --wipacer-success: #7CA998;
-            --wipacer-alert: #E8847C;
-            --wipacer-dark: #1A2838;
-            --wipacer-bg: #F8FAFC;
-        }
-
-        body {
-            background-color: var(--wipacer-bg);
-            color: var(--wipacer-dark);
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        }
-
-        .header-wipacer {
-            background-color: var(--wipacer-primary);
-            color: #fff;
-            padding: 18px 30px;
-            box-shadow: 0 2px 10px rgba(26, 40, 56, 0.08);
-        }
-
-        .modulo-card {
-            border: none;
-            border-top: 4px solid var(--wipacer-primary);
-            border-radius: 12px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .modulo-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 22px rgba(26, 40, 56, 0.08) !important;
-        }
-
-        .icono-principal {
-            font-size: 34px;
-            color: var(--wipacer-primary);
-        }
-
-        .btn-wipacer {
-            background-color: var(--wipacer-primary);
-            color: #fff;
-            border: none;
-            font-weight: 600;
-        }
-
-        .btn-wipacer:hover {
-            background-color: #5b8bb9;
-            color: #fff;
-        }
-
-        .badge-cat {
-            font-weight: 600;
-            padding: 0.4em 0.7em;
-            border-radius: 8px;
-            font-size: 0.75rem;
-        }
-    </style>
+    <link rel="stylesheet" href="../Assets/Panel.css">
+    <link rel="stylesheet" href="../Assets/Documentacion.css">
 </head>
-<body>
 
-    <header class="header-wipacer d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div class="d-flex align-items-center gap-3">
-            <h3 class="m-0 fw-bold">WIPACER</h3>
-            <span class="badge bg-light text-dark">Módulo de Documentación</span>
-        </div>
-
-        <nav class="d-flex flex-wrap align-items-center gap-2">
-            <a href="Welcome.html" class="btn btn-outline-light btn-sm">Inicio</a>
-            <a href="Bodegas.html" class="btn btn-outline-light btn-sm">Bodegas</a>
-            <a href="Empleados.html" class="btn btn-outline-light btn-sm">Empleados</a>
-            <a href="Facturacion.html" class="btn btn-outline-light btn-sm">Facturación</a>
-            <span class="small ms-2 d-none d-md-inline" id="nombreUsuario">Demo: Coordinador Operativo</span>
-            <a href="Login.html" class="btn btn-danger btn-sm">
-                <i class="bi bi-box-arrow-right"></i> Salir
-            </a>
+<body class="app-shell vista-documentacion">
+    <aside class="app-sidebar">
+        <a class="app-brand" href="Welcome.html">
+            <span class="app-brand-mark">W</span>
+            <span class="app-brand-copy">Wipacer<small>GESTIÓN EMPRESARIAL</small></span>
+        </a>
+        <nav class="app-navigation" aria-label="Navegación principal">
+            <span class="app-nav-label">General</span>
+            <a class="app-nav-link" href="Welcome.html"><span class="app-nav-icon"><i
+                        class="bi bi-house-door-fill"></i></span>Panel principal</a>
+            <span class="app-nav-label">Operación</span>
+            <a class="app-nav-link" href="Bodegas.html"><span class="app-nav-icon"><i
+                        class="bi bi-geo-alt-fill"></i></span>Monitoreo y bodegas</a>
+            <a class="app-nav-link" href="Inventario.html"><span class="app-nav-icon"><i
+                        class="bi bi-box-seam-fill"></i></span>Inventario</a>
+            <a class="app-nav-link" href="Ventas.html"><span class="app-nav-icon"><i
+                        class="bi bi-graph-up-arrow"></i></span>Ventas</a>
+            <a class="app-nav-link" href="Facturacion.html"><span class="app-nav-icon"><i
+                        class="bi bi-receipt-cutoff"></i></span>Facturación</a>
+            <a class="app-nav-link" href="Documentacion.html" aria-current="page"><span class="app-nav-icon"><i
+                        class="bi bi-folder2-open"></i></span>Documentación</a>
+            <span class="app-nav-label">Administración</span>
+            <a class="app-nav-link" href="Empleados.html"><span class="app-nav-icon"><i
+                        class="bi bi-people-fill"></i></span>Empleados</a>
+            <span class="app-nav-label">Empresa</span>
+            <a class="app-nav-link" href="Servicios.html"><span class="app-nav-icon"><i
+                        class="bi bi-stars"></i></span>Conoce Wipacer</a>
         </nav>
-    </header>
-
-    <div class="container py-4">
-
-        <!-- Encabezado y acción principal -->
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-            <div>
-                <h4 class="fw-bold mb-1">Gestión de Documentación Interna y Legal</h4>
-                <p class="text-secondary mb-0">
-                    Cartas de renovación, contratos, soportes contables y documentos de contratistas
-                </p>
+        <div class="app-sidebar-bottom">
+            <div class="app-account">
+                <span class="app-avatar">AD</span>
+                <span class="app-account-name">Administrador<small id="nombreUsuario">Sucursal Norte</small></span>
             </div>
-
-            <div class="d-flex gap-2">
-                <button type="button" class="btn btn-outline-secondary rounded-3 px-3 py-2" id="btnRestaurarDemo">
-                    <i class="bi bi-arrow-counterclockwise"></i> Restaurar Demo
-                </button>
-                <button type="button" class="btn btn-wipacer rounded-3 px-4 py-2" data-bs-toggle="modal" data-bs-target="#modalNuevoDocumento">
-                    <i class="bi bi-file-earmark-plus"></i> Nuevo Documento
-                </button>
-            </div>
+            <a class="app-logout" href="Login.html">Cerrar sesión</a>
         </div>
+    </aside>
+    <div class="app-main">
+        <header class="app-topbar">
+            <div class="app-branch"><span class="app-branch-dot"></span>Sucursal Norte⌄</div>
+            <label class="app-search"><span>⌕</span><input type="search"
+                    placeholder="Buscar o ejecutar comando"></label>
+            <div class="app-topbar-actions">
+                <a class="app-icon-button" href="Documentacion.html" aria-label="Notificaciones">♧</a>
+                <span class="app-avatar" aria-label="Perfil">AD</span>
+            </div>
+        </header>
+        <main class="app-content">
 
-        <!-- KPIs -->
-        <section class="row g-3 mb-4">
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card modulo-card h-100 shadow-sm bg-white">
-                    <div class="card-body p-4">
-                        <h6 class="text-secondary small text-uppercase fw-semibold">Total Documentos</h6>
-                        <h2 class="fw-bold my-2" id="kpiTotalDocs">0</h2>
-                        <span class="text-muted small">Expedientes registrados</span>
+            <div class="container py-4">
+
+                <!-- Encabezado y acción principal -->
+                <div class="app-page-heading d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div class="module-heading-copy">
+                        <span class="module-heading-icon" aria-hidden="true"><i class="bi bi-folder2-open"></i></span>
+                        <div>
+                            <h4 class="fw-bold mb-1">Gestión de Documentación Interna y Legal</h4>
+                            <p class="text-secondary mb-0">
+                                Cartas de renovación, contratos, soportes contables y documentos de contratistas
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary rounded-3 px-3 py-2"
+                            id="btnRestaurarDemo">
+                            <i class="bi bi-arrow-counterclockwise"></i> Restaurar Demo
+                        </button>
+                        <button type="button" class="btn btn-wipacer rounded-3 px-4 py-2" data-bs-toggle="modal"
+                            data-bs-target="#modalNuevoDocumento">
+                            <i class="bi bi-file-earmark-plus"></i> Nuevo Documento
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPIs -->
+                <section class="row g-3 mb-4">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="card modulo-card h-100 shadow-sm bg-white">
+                            <div class="card-body p-4">
+                                <span class="metric-icon metric-blue"><i class="bi bi-file-earmark-text"
+                                        aria-hidden="true"></i></span>
+                                <h6 class="text-secondary small text-uppercase fw-semibold">Total Documentos</h6>
+                                <h2 class="fw-bold my-2" id="kpiTotalDocs">0</h2>
+                                <span class="text-muted small">Expedientes registrados</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="card modulo-card card-accent-purple h-100 shadow-sm bg-white">
+                            <div class="card-body p-4">
+                                <span class="metric-icon metric-amber"><i class="bi bi-hourglass-split"
+                                        aria-hidden="true"></i></span>
+                                <h6 class="text-secondary small text-uppercase fw-semibold">Por Renovar / Vencer</h6>
+                                <h2 class="fw-bold my-2 value-purple" id="kpiPorRenovar">0</h2>
+                                <span class="text-muted small">Cartas y contratos próximos</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="card modulo-card card-accent-green h-100 shadow-sm bg-white">
+                            <div class="card-body p-4">
+                                <span class="metric-icon metric-green"><i class="bi bi-check2-circle"
+                                        aria-hidden="true"></i></span>
+                                <h6 class="text-secondary small text-uppercase fw-semibold">Vigentes</h6>
+                                <h2 class="fw-bold my-2 value-green" id="kpiVigentes">0</h2>
+                                <span class="text-muted small">Al día y aprobados</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="card modulo-card card-accent-coral h-100 shadow-sm bg-white">
+                            <div class="card-body p-4">
+                                <span class="metric-icon metric-purple"><i class="bi bi-people"
+                                        aria-hidden="true"></i></span>
+                                <h6 class="text-secondary small text-uppercase fw-semibold">Contratistas / Contabilidad
+                                </h6>
+                                <h2 class="fw-bold my-2 value-coral" id="kpiOperativos">0</h2>
+                                <span class="text-muted small">Soportes y terceros</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Filtros y tabla -->
+                <div class="card modulo-card shadow-sm p-4 bg-white">
+                    <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
+                        <i class="bi bi-folder2-open icono-principal"></i>
+                        <div>
+                            <h5 class="fw-bold m-0 text-wipacer-primary">Repositorio de Documentos</h5>
+                            <small class="text-muted">Filtra por tipo de documento, estado o busca por responsable /
+                                código</small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-5">
+                            <input type="text" id="inputBuscarDoc" class="form-control"
+                                placeholder="Buscar por código, título, empleado o contratista...">
+                        </div>
+                        <div class="col-md-4">
+                            <select id="filtroCategoria" class="form-select">
+                                <option value="">Todas las categorías</option>
+                                <option value="Carta de Renovación">Cartas de renovación</option>
+                                <option value="Contrato">Contratos</option>
+                                <option value="Contabilidad">Documentación interna de contabilidad</option>
+                                <option value="Contratista">Contratistas</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="filtroEstado" class="form-select">
+                                <option value="">Todos los estados</option>
+                                <option value="Vigente">Vigente</option>
+                                <option value="Por renovar">Por renovar</option>
+                                <option value="En revisión">En revisión</option>
+                                <option value="Archivado">Archivado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr class="small text-uppercase">
+                                    <th>Código</th>
+                                    <th>Documento</th>
+                                    <th>Categoría</th>
+                                    <th>Responsable / Tercero</th>
+                                    <th>Emisión</th>
+                                    <th>Vencimiento</th>
+                                    <th>Estado</th>
+                                    <th class="text-end">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaDocumentosBody"></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
-
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card modulo-card h-100 shadow-sm bg-white" style="border-top-color: var(--wipacer-secondary);">
-                    <div class="card-body p-4">
-                        <h6 class="text-secondary small text-uppercase fw-semibold">Por Renovar / Vencer</h6>
-                        <h2 class="fw-bold my-2" style="color: var(--wipacer-secondary);" id="kpiPorRenovar">0</h2>
-                        <span class="text-muted small">Cartas y contratos próximos</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card modulo-card h-100 shadow-sm bg-white" style="border-top-color: var(--wipacer-success);">
-                    <div class="card-body p-4">
-                        <h6 class="text-secondary small text-uppercase fw-semibold">Vigentes</h6>
-                        <h2 class="fw-bold my-2" style="color: var(--wipacer-success);" id="kpiVigentes">0</h2>
-                        <span class="text-muted small">Al día y aprobados</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card modulo-card h-100 shadow-sm bg-white" style="border-top-color: var(--wipacer-alert);">
-                    <div class="card-body p-4">
-                        <h6 class="text-secondary small text-uppercase fw-semibold">Contratistas / Contabilidad</h6>
-                        <h2 class="fw-bold my-2" style="color: var(--wipacer-alert);" id="kpiOperativos">0</h2>
-                        <span class="text-muted small">Soportes y terceros</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Filtros y tabla -->
-        <div class="card modulo-card shadow-sm p-4 bg-white">
-            <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
-                <i class="bi bi-folder2-open icono-principal"></i>
-                <div>
-                    <h5 class="fw-bold m-0" style="color: var(--wipacer-primary);">Repositorio de Documentos</h5>
-                    <small class="text-muted">Filtra por tipo de documento, estado o busca por responsable / código</small>
-                </div>
-            </div>
-
-            <div class="row g-3 mb-4">
-                <div class="col-md-5">
-                    <input type="text" id="inputBuscarDoc" class="form-control" placeholder="Buscar por código, título, empleado o contratista...">
-                </div>
-                <div class="col-md-4">
-                    <select id="filtroCategoria" class="form-select">
-                        <option value="">Todas las categorías</option>
-                        <option value="Carta de Renovación">Cartas de renovación</option>
-                        <option value="Contrato">Contratos</option>
-                        <option value="Contabilidad">Documentación interna de contabilidad</option>
-                        <option value="Contratista">Contratistas</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <select id="filtroEstado" class="form-select">
-                        <option value="">Todos los estados</option>
-                        <option value="Vigente">Vigente</option>
-                        <option value="Por renovar">Por renovar</option>
-                        <option value="En revisión">En revisión</option>
-                        <option value="Archivado">Archivado</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr class="small text-uppercase">
-                            <th>Código</th>
-                            <th>Documento</th>
-                            <th>Categoría</th>
-                            <th>Responsable / Tercero</th>
-                            <th>Emisión</th>
-                            <th>Vencimiento</th>
-                            <th>Estado</th>
-                            <th class="text-end">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tablaDocumentosBody"></tbody>
-                </table>
-            </div>
-        </div>
+        </main>
     </div>
 
     <!-- Modal: Registrar Nuevo Documento -->
@@ -217,11 +208,13 @@
                         <div class="row g-3">
                             <div class="col-md-4">
                                 <label class="form-label small fw-semibold">Código</label>
-                                <input type="text" name="codigo" id="docCodigo" class="form-control" placeholder="DOC-2026-005" required>
+                                <input type="text" name="codigo" id="docCodigo" class="form-control"
+                                    placeholder="DOC-2026-005" required>
                             </div>
                             <div class="col-md-8">
                                 <label class="form-label small fw-semibold">Título / Asunto del documento</label>
-                                <input type="text" name="titulo" id="docTitulo" class="form-control" placeholder="Ej. Carta de renovación contrato bodega" required>
+                                <input type="text" name="titulo" id="docTitulo" class="form-control"
+                                    placeholder="Ej. Carta de renovación contrato bodega" required>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-semibold">Categoría</label>
@@ -234,7 +227,8 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-semibold">Empleado o Contratista asociado</label>
-                                <input type="text" name="responsable" id="docResponsable" class="form-control" placeholder="Ej. Carlos Gómez / Logística Boyacá SAS" required>
+                                <input type="text" name="responsable" id="docResponsable" class="form-control"
+                                    placeholder="Ej. Carlos Gómez / Logística Boyacá SAS" required>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label small fw-semibold">Fecha de emisión</label>
@@ -255,7 +249,8 @@
                             </div>
                             <div class="col-12">
                                 <label class="form-label small fw-semibold">Notas / Resumen del contenido</label>
-                                <textarea name="notas" id="docNotas" rows="3" class="form-control" placeholder="Detalles relevantes, cláusulas, soportes contables o observaciones..."></textarea>
+                                <textarea name="notas" id="docNotas" rows="3" class="form-control"
+                                    placeholder="Detalles relevantes, cláusulas, soportes contables o observaciones..."></textarea>
                             </div>
                         </div>
                     </div>
@@ -287,4 +282,5 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../Controladores/Documentacion.js"></script>
 </body>
+
 </html>

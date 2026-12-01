@@ -1,0 +1,74 @@
+:root {
+    --inv-blue: #4267d5;
+    --inv-ink: #243b53;
+    --inv-muted: #718198;
+    --inv-line: #dce5ed;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body.app-shell.inventory-shell {
+    min-height: 100vh;
+    color: var(--inv-ink);
+    background:
+        radial-gradient(ellipse at 84% 12%, rgba(211, 241, 232, 0.58), transparent 34rem),
+        #f2f6fa;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.inventory-shell .bg-\[\#6F9FCB\] {
+    background-color: var(--inv-blue);
+}
+
+.inventory-shell .app-content {
+    max-width: 1440px;
+}
+
+.inventory-dashboard>div>div,
+.inventory-dashboard>div.bg-white,
+.inventory-dashboard>div>div.bg-white {
+    border-color: var(--inv-line);
+    border-radius: 16px;
+    box-shadow: 0 8px 26px rgba(31, 57, 84, 0.055);
+}
+
+.inventory-shell input,
+.inventory-shell select {
+    border-color: var(--inv-line);
+}
+
+.inventory-shell input:focus,
+.inventory-shell select:focus {
+    border-color: #8ca9ef;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(66, 103, 213, 0.12);
+}
+
+.inventory-shell table thead {
+    background: #f6f8fc;
+}
+
+.inventory-shell table th {
+    color: var(--inv-muted);
+    font-size: 0.7rem;
+}
+
+.inventory-shell table td {
+    color: #344a63;
+}
+
+@media (max-width: 640px) {
+    .inventory-shell .app-content {
+        padding-inline: 1rem;
+    }
+
+    .inventory-shell .app-page-heading {
+        align-items: flex-start;
+    }
+
+    .inventory-shell .app-page-heading button {
+        flex: 0 0 auto;
+    }
+}

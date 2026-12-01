@@ -3,183 +3,218 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../Assets/Panel.css">
     <title>WIPACER - Facturación</title>
-    <style>
-        .header-mr {
-            background-color: rgb(122, 172, 247);
-            color: white;
-            padding: 20px 30px;
-        }
-
-        .modulo-card {
-            border-top: 4px solid cornflowerblue;
-            border-radius: 10px;
-            transition: 0.2s;
-            cursor: pointer;
-            height: 100%;
-        }
-
-        .modulo-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
-        }
-
-        .icono-principal {
-            font-size: 40px;
-            color: rgb(105, 154, 245);
-        }
-    </style>
+    <link rel="stylesheet" href="../Assets/Facturacion.css">
 </head>
 
-<body class="bg-light">
-    <div class="header-mr d-flex justify-content-between align-items-center">
-        <h3>WIPACER - Facturación</h3>
-        <div class="text-end">
-            <small id="nombreUsuario"></small>
-            <button class="btn btn-danger btn-sm m-1" onclick="cerrarSesion()">
-                <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
-            </button>
-        </div>
-    </div>
-
-    <div class="container py-4">
-        <h5 class="mb-4 fw-bold">Módulo de Facturación Electrónica</h5>
-
-        <div id="InfoClientes" class="row g-4">
-            <div class="col-md-12">
-                <div class="card modulo-card shadow-sm p-4 bg-white">
-
-                    <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
-                        <i class="bi bi-person-lines-fill icono-principal"></i>
-                        <div>
-                            <h4 class="text-primary">Información del cliente y Facturación</h4>
-                            <span class="small text-muted">Complete los datos requeridos para la emisión de su
-                                factura.</span>
-                        </div>
-                    </div>
-
-                    <div class="row g-4">
-                        <div class="col-md-6">
-                            <label class="form-label">Cliente</label>
-                            <select class="form-select">
-                                <option value=""> Seleccionar o Buscar Cliente </option>
-                                <option value="1">ACME Industrial S.A.S.</option>
-                                <option value="2">Comercializadora Andina</option>
-                            </select>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Forma de Pago</label>
-                            <select class="form-select">
-                                <option value="">Seleccionar Forma de Pago</option>
-                                <option>Efectivo o Transferencia</option>
-                                <option>Crédito - 30 días</option>
-                            </select>
-                        </div>
-
-                        <div class="col-md-3">
-                            <label class="form-label">Fecha de Emisión</label>
-                            <input type="date" class="form-control" value="2026-10-28">
-                        </div>
-
-                        <div class="col-md-3">
-                            <label class="form-label">Fecha de Vencimiento</label>
-                            <input type="date" class="form-control" value="2026-10-28">
-                        </div>
-
-                        <div class="col-md-3">
-                            <label class="form-label">Orden de Compra</label>
-                            <input type="text" class="form-control" required placeholder="ejemplo: OC-2026-99">
-                        </div>
-                    </div>
-                </div>
+<body class="app-shell vista-facturacion">
+    <aside class="app-sidebar">
+        <a class="app-brand" href="Welcome.html">
+            <span class="app-brand-mark">W</span>
+            <span class="app-brand-copy">Wipacer<small>GESTIÓN EMPRESARIAL</small></span>
+        </a>
+        <nav class="app-navigation" aria-label="Navegación principal">
+            <span class="app-nav-label">General</span>
+            <a class="app-nav-link" href="Welcome.html"><span class="app-nav-icon"><i
+                        class="bi bi-house-door-fill"></i></span>Panel principal</a>
+            <span class="app-nav-label">Operación</span>
+            <a class="app-nav-link" href="Bodegas.html"><span class="app-nav-icon"><i
+                        class="bi bi-geo-alt-fill"></i></span>Monitoreo y bodegas</a>
+            <a class="app-nav-link" href="Inventario.html"><span class="app-nav-icon"><i
+                        class="bi bi-box-seam-fill"></i></span>Inventario</a>
+            <a class="app-nav-link" href="Ventas.html"><span class="app-nav-icon"><i
+                        class="bi bi-graph-up-arrow"></i></span>Ventas</a>
+            <a class="app-nav-link" href="Facturacion.html" aria-current="page"><span class="app-nav-icon"><i
+                        class="bi bi-receipt-cutoff"></i></span>Facturación</a>
+            <a class="app-nav-link" href="Documentacion.html"><span class="app-nav-icon"><i
+                        class="bi bi-folder2-open"></i></span>Documentación</a>
+            <span class="app-nav-label">Administración</span>
+            <a class="app-nav-link" href="Empleados.html"><span class="app-nav-icon"><i
+                        class="bi bi-people-fill"></i></span>Empleados</a>
+            <span class="app-nav-label">Empresa</span>
+            <a class="app-nav-link" href="Servicios.html"><span class="app-nav-icon"><i
+                        class="bi bi-stars"></i></span>Conoce Wipacer</a>
+        </nav>
+        <div class="app-sidebar-bottom">
+            <div class="app-account">
+                <span class="app-avatar">AD</span>
+                <span class="app-account-name">Administrador<small id="nombreUsuario">Sucursal Norte</small></span>
             </div>
+            <a class="app-logout" href="Login.html">Cerrar sesión</a>
         </div>
+    </aside>
+    <div class="app-main">
+        <header class="app-topbar">
+            <div class="app-branch"><span class="app-branch-dot"></span>Sucursal Norte⌄</div>
+            <label class="app-search"><span>⌕</span><input type="search"
+                    placeholder="Buscar o ejecutar comando"></label>
+            <div class="app-topbar-actions">
+                <a class="app-icon-button" href="Documentacion.html" aria-label="Notificaciones">♧</a>
+                <span class="app-avatar" aria-label="Perfil">AD</span>
+            </div>
+        </header>
+        <main class="app-content">
 
-        <div id="DetalleProductos" class="row g-4 mt-1">
-            <div class="col-md-12">
-                <div class="card modulo-card shadow-sm p-4 bg-white">
+            <div class="container py-4">
+                <div class="app-page-heading">
+                    <div class="module-heading-copy">
+                        <span class="module-heading-icon" aria-hidden="true"><i class="bi bi-receipt-cutoff"></i></span>
+                        <div>
+                            <h1>Facturación electrónica</h1>
+                            <p>Prepara una factura, revisa sus conceptos y confirma el total a pagar.</p>
+                        </div>
+                    </div>
+                    <span class="app-live-badge">Borrador nuevo</span>
+                </div>
 
+                <div id="InfoClientes" class="row g-4">
+                    <div class="col-md-12">
+                        <div class="card modulo-card shadow-sm p-4 bg-white">
 
-                    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-box-seam-fill icono-principal"></i>
-                            <div>
-                                <h4 class="text-primary m-0">DETALLE DE PRODUCTOS Y SERVICIOS</h4>
+                            <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
+                                <i class="bi bi-person-lines-fill icono-principal"></i>
+                                <div>
+                                    <h4 class="text-primary">Información del cliente y Facturación</h4>
+                                    <span class="small text-muted">Complete los datos requeridos para la emisión de su
+                                        factura.</span>
+                                </div>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Cliente</label>
+                                    <select class="form-select">
+                                        <option value=""> Seleccionar o Buscar Cliente </option>
+                                        <option value="1">ACME Industrial S.A.S.</option>
+                                        <option value="2">Comercializadora Andina</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Forma de Pago</label>
+                                    <select class="form-select">
+                                        <option value="">Seleccionar Forma de Pago</option>
+                                        <option>Efectivo o Transferencia</option>
+                                        <option>Crédito - 30 días</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Fecha de Emisión</label>
+                                    <input type="date" class="form-control" value="2026-10-28">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Fecha de Vencimiento</label>
+                                    <input type="date" class="form-control" value="2026-10-28">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Orden de Compra</label>
+                                    <input type="text" class="form-control" required placeholder="ejemplo: OC-2026-99">
+                                </div>
                             </div>
                         </div>
-                        <button class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-plus-lg"></i> Agregar Producto
-                        </button>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table table-bordered align-middle">
-                            <thead class="table-light">
-                                <tr class="text-center small text-uppercase">
-                                    <th>#</th>
-                                    <th>Código</th>
-                                    <th>Descripción</th>
-                                    <th>Cantidad</th>
-                                    <th>Valor Unitario</th>
-                                    <th>Subtotal</th>
-                                    <th>% Desc</th>
-                                    <th>IVA %</th>
-                                    <th>Total Item</th>
-                                    <th><i class="bi bi-trash"></i></th>
-                                </tr>
-                            </thead>
-                            <tbody id="tablaProductos"></tbody>
-                        </table>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <div id="TotalesFactura" class="row g-4 mt-1 justify-content-end">
-            <div class="col-md-5">
-                <div class="card modulo-card shadow-sm p-4 bg-white">
-                    <h5 class="fw-bold text-uppercase pb-2 border-bottom mb-3">
-                        Totales de la Factura
-                    </h5>
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted">Subtotal</span>
-                        <strong id="subtotalFactura">$0</strong>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted">Descuentos</span>
-                        <strong id="descuentosFactura">$0</strong>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted">Subtotal Gravable</span>
-                        <strong id="gravableFactura">$0</strong>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="text-muted">IVA (19%)</span>
-                        <strong id="ivaFactura">$0</strong>
-                    </div>
-                    <div class="border-top pt-2 mb-2">
-                        <div class="d-flex justify-content-between align-items-center mb-1 small">
-                            <span class="text-muted">Retenciones (ReteFuente 2.5%)</span>
-                            <strong id="reteFuenteFactura">$0</strong>
+                <div id="DetalleProductos" class="row g-4 mt-1">
+                    <div class="col-md-12">
+                        <div class="card modulo-card shadow-sm p-4 bg-white">
+
+
+                            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-box-seam-fill icono-principal"></i>
+                                    <div>
+                                        <h4 class="text-primary m-0">DETALLE DE PRODUCTOS Y SERVICIOS</h4>
+                                    </div>
+                                </div>
+                                <button class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-plus-lg"></i> Agregar Producto
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle">
+                                    <thead class="table-light">
+                                        <tr class="text-center small text-uppercase">
+                                            <th>#</th>
+                                            <th>Código</th>
+                                            <th>Descripción</th>
+                                            <th>Cantidad</th>
+                                            <th>Valor Unitario</th>
+                                            <th>Subtotal</th>
+                                            <th>% Desc</th>
+                                            <th>IVA %</th>
+                                            <th>Total Item</th>
+                                            <th><i class="bi bi-trash"></i></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tablaProductos">
+                                        <tr class="invoice-empty-state">
+                                            <td colspan="10">
+                                                <span class="invoice-empty-icon"><i class="bi bi-receipt"></i></span>
+                                                <strong>Aún no hay conceptos en esta factura</strong>
+                                                <small>Agrega productos o servicios para calcular los subtotales e
+                                                    impuestos.</small>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center small">
-                            <span class="text-muted">Retenciones (ReteICA 1%)</span>
-                            <strong id="reteIcaFactura">$0</strong>
-                        </div>
                     </div>
-                    <div
-                        class="border-top border-dark border-2 pt-3 mt-2 d-flex justify-content-between align-items-center">
-                        <div>
-                            <h4 class="fw-bold m-0">GRAN TOTAL</h4>
-                            <small class="text-muted">Total a pagar cliente</small>
+                </div>
+
+                <div id="TotalesFactura" class="row g-4 mt-1 justify-content-end">
+                    <div class="col-md-5">
+                        <div class="card modulo-card shadow-sm p-4 bg-white">
+                            <h5 class="fw-bold text-uppercase pb-2 border-bottom mb-3">
+                                Totales de la Factura
+                            </h5>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Subtotal</span>
+                                <strong id="subtotalFactura">$0</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Descuentos</span>
+                                <strong id="descuentosFactura">$0</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Subtotal Gravable</span>
+                                <strong id="gravableFactura">$0</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="text-muted">IVA (19%)</span>
+                                <strong id="ivaFactura">$0</strong>
+                            </div>
+                            <div class="border-top pt-2 mb-2">
+                                <div class="d-flex justify-content-between align-items-center mb-1 small">
+                                    <span class="text-muted">Retenciones (ReteFuente 2.5%)</span>
+                                    <strong id="reteFuenteFactura">$0</strong>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center small">
+                                    <span class="text-muted">Retenciones (ReteICA 1%)</span>
+                                    <strong id="reteIcaFactura">$0</strong>
+                                </div>
+                            </div>
+                            <div
+                                class="border-top border-dark border-2 pt-3 mt-2 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h4 class="fw-bold m-0">GRAN TOTAL</h4>
+                                    <small class="text-muted">Total a pagar cliente</small>
+                                </div>
+                                <h4 class="fw-bold m-0" id="granTotalFactura">$0</h4>
+                            </div>
                         </div>
-                        <h4 class="fw-bold m-0" id="granTotalFactura">$0</h4>
                     </div>
                 </div>
             </div>
-        </div>
+        </main>
     </div>
 
     <script>

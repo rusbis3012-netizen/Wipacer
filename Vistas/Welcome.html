@@ -1,119 +1,168 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wipacer - Bienvenido</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../Assets/Panel.css">
+    <link rel="stylesheet" href="../Assets/Welcome.css" />
 </head>
-<body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <a href="#" class="navbar-brand fs-3 fw-bold">wipacer.</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="navbarNavDropdown">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="#productos">Productos</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#servicios">Servicios</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#nosotros">Nosotros</a>
-                    </li>
-                </ul>
+<body class="app-shell vista-welcome">
+    <aside class="app-sidebar">
+        <a class="app-brand" href="Welcome.html">
+            <span class="app-brand-mark">W</span>
+            <span class="app-brand-copy">Wipacer<small>GESTIÓN EMPRESARIAL</small></span>
+        </a>
+        <nav class="app-navigation" aria-label="Navegación principal">
+            <span class="app-nav-label">General</span>
+            <a class="app-nav-link" href="Welcome.html" aria-current="page"><span class="app-nav-icon"><i
+                        class="bi bi-house-door-fill"></i></span>Panel principal</a>
+            <span class="app-nav-label">Operación</span>
+            <a class="app-nav-link" href="Bodegas.html"><span class="app-nav-icon"><i
+                        class="bi bi-geo-alt-fill"></i></span>Monitoreo y bodegas</a>
+            <a class="app-nav-link" href="Inventario.html"><span class="app-nav-icon"><i
+                        class="bi bi-box-seam-fill"></i></span>Inventario</a>
+            <a class="app-nav-link" href="Ventas.html"><span class="app-nav-icon"><i
+                        class="bi bi-graph-up-arrow"></i></span>Ventas</a>
+            <a class="app-nav-link" href="Facturacion.html"><span class="app-nav-icon"><i
+                        class="bi bi-receipt-cutoff"></i></span>Facturación</a>
+            <a class="app-nav-link" href="Documentacion.html"><span class="app-nav-icon"><i
+                        class="bi bi-folder2-open"></i></span>Documentación</a>
+            <span class="app-nav-label">Administración</span>
+            <a class="app-nav-link" href="Empleados.html"><span class="app-nav-icon"><i
+                        class="bi bi-people-fill"></i></span>Empleados</a>
+            <span class="app-nav-label">Empresa</span>
+            <a class="app-nav-link" href="Servicios.html"><span class="app-nav-icon"><i
+                        class="bi bi-stars"></i></span>Conoce Wipacer</a>
+        </nav>
+        <div class="app-sidebar-bottom">
+            <div class="app-account">
+                <span class="app-avatar">AD</span>
+                <span class="app-account-name">Administrador<small>Sucursal Norte</small></span>
             </div>
+            <a class="app-logout" href="Login.html">Cerrar sesión</a>
         </div>
-    </nav>
-
-    <header class="header py-5 bg-light border-bottom text-center">
-        <div class="container-xl py-5">
-            <h1 class="display-4 fw-bold">Bienvenido a wipacer</h1>
-            <p class="lead text-muted mb-4">Soluciones contables y documentales a tu alcance</p>
-            <a href="#servicios" class="btn btn-primary btn-lg px-4 me-md-2">Explorar Servicios</a>
-            <a href="#nosotros" class="btn btn-outline-secondary btn-lg px-4">Conócenos</a>
-        </div>
-    </header>
-
-    <main class="container my-5">
-        <section id="productos" class="py-5">
-            <h2 class="text-center mb-4">Nuestros Productos</h2>
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title">Producto 1</h5>
-                            <p class="card-text">productos en desarrollo.....</p>
-                            <a href="#" class="btn btn-outline-primary btn-sm">Ver detalles</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title">Producto 2</h5>
-                            <p class="card-text">productos en desarrollo.....</p>
-                            <a href="#" class="btn btn-outline-primary btn-sm">Ver detalles</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title">Producto 3</h5>
-                            <p class="card-text">productos en desarrollo.....</p>
-                            <a href="#" class="btn btn-outline-primary btn-sm">Ver detalles</a>
-                        </div>
-                    </div>
-                </div>
+    </aside>
+    <div class="app-main">
+        <header class="app-topbar">
+            <div class="app-branch"><span class="app-branch-dot"></span>Sucursal Norte⌄</div>
+            <label class="app-search"><span>⌕</span><input type="search"
+                    placeholder="Buscar o ejecutar comando"></label>
+            <div class="app-topbar-actions">
+                <a class="app-icon-button" href="Documentacion.html" aria-label="Notificaciones">♧</a>
+                <span class="app-avatar" aria-label="Perfil">AD</span>
             </div>
-        </section>
+        </header>
 
-        <section id="servicios" class="py-5 bg-light rounded-3 p-4">
-            <h2 class="text-center mb-4">Servicios</h2>
-            <div class="row text-center">
-                <div class="col-md-4 mb-3">
-                    <div class="p-3">
-                        <h4 class="fw-normal">servicio 3</h4>
-                        <p>Construcción de software y aplicaciones web eficientes.</p>
+        <main class="app-content">
+            <section class="welcome-hero">
+                <div>
+                    <span class="welcome-eyebrow">MARTES, 1 DE DICIEMBRE · SUCURSAL NORTE</span>
+                    <h1>Buenos días, administrador</h1>
+                    <p>Este es el resumen de la operación de tu empresa. Todo está listo para continuar.</p>
+                    <a class="welcome-learn-more" href="Servicios.html"><i class="bi bi-stars"></i> Conoce nuestros
+                        servicios <i class="bi bi-arrow-up-right"></i></a>
+                </div>
+                <span class="app-live-badge"><span class="app-branch-dot"></span>Sistema operativo</span>
+                <div class="welcome-orbit" aria-hidden="true"><span>W</span></div>
+            </section>
+
+            <section class="welcome-kpis" aria-label="Resumen de la operación">
+                <article class="welcome-kpi"><span class="welcome-kpi-icon icon-blue"><i
+                            class="bi bi-graph-up-arrow"></i></span><span class="welcome-kpi-label">Ventas del
+                        mes</span><strong>$8.45 M</strong><small>↑ 12.8% frente al mes anterior</small></article>
+                <article class="welcome-kpi"><span class="welcome-kpi-icon icon-green"><i
+                            class="bi bi-box-seam"></i></span><span class="welcome-kpi-label">Unidades en
+                        inventario</span><strong>6,280</strong><small>Distribuidas en 3 bodegas</small></article>
+                <article class="welcome-kpi"><span class="welcome-kpi-icon icon-purple"><i
+                            class="bi bi-receipt"></i></span><span class="welcome-kpi-label">Facturas
+                        emitidas</span><strong>42</strong><small>Este mes</small></article>
+                <article class="welcome-kpi"><span class="welcome-kpi-icon icon-coral"><i
+                            class="bi bi-exclamation-lg"></i></span><span class="welcome-kpi-label">Alertas
+                        pendientes</span><strong>1</strong><small>Requiere revisión</small></article>
+            </section>
+
+            <section class="welcome-section">
+                <div class="welcome-section-heading">
+                    <div>
+                        <h2>Acceso rápido</h2>
+                        <p>Continúa trabajando en cualquiera de tus módulos.</p>
                     </div>
+                    <span>Todos los módulos</span>
                 </div>
-                <div class="col-md-4 mb-3">
-                    <div class="p-3">
-                        <h4 class="fw-normal">servicio 2</h4>
-                        <p>Construcción de software y aplicaciones web eficientes.</p>
+                <div class="welcome-modules">
+                    <a class="welcome-module" href="Bodegas.html"><span class="module-art art-map"><i
+                                class="bi bi-geo-alt-fill"></i></span><span><strong>Monitoreo
+                                logístico</strong><small>Rutas, bodegas y movimientos</small></span><b><i
+                                class="bi bi-arrow-up-right"></i></b></a>
+                    <a class="welcome-module" href="Inventario.html"><span class="module-art art-stock"><i
+                                class="bi bi-box-seam-fill"></i></span><span><strong>Inventario</strong><small>Existencias
+                                y niveles de stock</small></span><b><i class="bi bi-arrow-up-right"></i></b></a>
+                    <a class="welcome-module" href="Ventas.html"><span class="module-art art-sales"><i
+                                class="bi bi-graph-up-arrow"></i></span><span><strong>Ventas</strong><small>Historial y
+                                registro de ventas</small></span><b><i class="bi bi-arrow-up-right"></i></b></a>
+                    <a class="welcome-module" href="Facturacion.html"><span class="module-art art-invoice"><i
+                                class="bi bi-receipt-cutoff"></i></span><span><strong>Facturación</strong><small>Emisión
+                                y control de facturas</small></span><b><i class="bi bi-arrow-up-right"></i></b></a>
+                    <a class="welcome-module" href="Documentacion.html"><span class="module-art art-docs"><i
+                                class="bi bi-folder2-open"></i></span><span><strong>Documentación</strong><small>Contratos
+                                y archivos internos</small></span><b><i class="bi bi-arrow-up-right"></i></b></a>
+                    <a class="welcome-module" href="Empleados.html"><span class="module-art art-team"><i
+                                class="bi bi-people-fill"></i></span><span><strong>Empleados</strong><small>Equipo,
+                                acceso y roles</small></span><b><i class="bi bi-arrow-up-right"></i></b></a>
+                </div>
+            </section>
+
+            <section class="welcome-bottom">
+                <article class="welcome-activity app-card">
+                    <div class="welcome-section-heading">
+                        <div>
+                            <h2>Actividad reciente</h2>
+                            <p>Movimientos registrados en tu organización.</p>
+                        </div><a href="Bodegas.html">Ver actividad</a>
                     </div>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <div class="p-3">
-                        <h4 class="fw-normal">servicio 1</h4>
-                        <p>Construcción de software y aplicaciones web eficientes.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+                    <div class="activity-row"><span class="activity-dot activity-sale"></span><span><strong>Nueva venta
+                                registrada</strong><small>VTA-0042 · Cliente Comercial Andina</small></span><time>Hace
+                            12 min</time></div>
+                    <div class="activity-row"><span class="activity-dot activity-stock"></span><span><strong>Entrada de
+                                inventario</strong><small>Bodega Central · 120 unidades</small></span><time>Hace 38
+                            min</time></div>
+                    <div class="activity-row"><span class="activity-dot activity-doc"></span><span><strong>Documento
+                                próximo a vencer</strong><small>Contrato de arrendamiento · 7
+                                días</small></span><time>Hace 1 h</time></div>
+                </article>
+                <article class="welcome-health app-card">
+                    <span class="health-icon">✓</span>
+                    <h2>Tu operación está en orden</h2>
+                    <p>Todos los módulos están conectados y sincronizados.</p>
+                    <div class="health-status"><span>Conectividad</span><strong>Estable</strong></div>
+                    <div class="health-status"><span>Última sincronización</span><strong>Ahora</strong></div>
+                </article>
+            </section>
 
-        <section id="nosotros" class="py-5 text-center">
-            <div class="row justify-content-center">
-                <div class="col-lg-8">
-                    <h2 class="mb-3">Sobre Nosotros</h2>
-                    <p class="lead">En <strong>wipacer</strong> nos enfocamos en brindar soluciones administrativas para cualquien tema empresarial buscando la mejora en eficiencia y tranquilidad en el respaldo de los datos de nuestros clientes-</p>
+            <section class="welcome-about-teaser">
+                <span class="teaser-icon"><i class="bi bi-stars"></i></span>
+                <div>
+                    <span class="welcome-eyebrow">¿QUIERES CONOCER WIPACER?</span>
+                    <h2>Herramientas para que tu empresa avance con más claridad.</h2>
+                    <p>Descubre nuestros servicios, soluciones y la historia detrás de la plataforma.</p>
                 </div>
-            </div>
-        </section>
-    </main>
+                <a href="Servicios.html">Conócenos <i class="bi bi-arrow-up-right"></i></a>
+            </section>
+        </main>
 
-    <footer class="bg-dark text-white text-center py-4">
-        <div class="container">
-            <p class="mb-0">&copy; 2026 wipacer.</p>
-        </div>
-    </footer>
+        <footer class="welcome-footer">&copy; 2026 Wipacer · Gestión empresarial</footer>
+    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+    <script src="../Controladores/MenuUnificado.js" defer></script>
 </body>
+
 </html>

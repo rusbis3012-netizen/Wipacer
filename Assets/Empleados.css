@@ -1,0 +1,236 @@
+:root {
+    --empleados-blue: #4267d5;
+    --empleados-ink: #243b53;
+    --empleados-muted: #718198;
+    --empleados-line: #dce5ed;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.vista-empleados {
+    min-height: 100vh;
+    color: var(--empleados-ink);
+    background:
+        radial-gradient(ellipse at 84% 14%, rgba(211, 241, 232, 0.58), transparent 34rem),
+        #f2f6fa !important;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.vista-empleados .app-content>.container {
+    max-width: 1440px;
+    padding-block: 1.75rem !important;
+}
+
+.vista-empleados .app-content .container>header h4 {
+    color: var(--empleados-ink) !important;
+    font-size: clamp(1.2rem, 2vw, 1.55rem);
+    font-weight: 750 !important;
+    letter-spacing: -0.03em;
+}
+
+.vista-empleados .app-content .container>header p {
+    color: var(--empleados-muted) !important;
+}
+
+.vista-empleados .boton-registrar {
+    border: 0;
+    background: var(--empleados-blue);
+    color: white;
+    font-weight: 700;
+    box-shadow: 0 7px 16px rgba(66, 103, 213, 0.18);
+}
+
+.vista-empleados .boton-registrar:hover {
+    background: #3558c4;
+    color: white;
+}
+
+.vista-empleados .modulo-card {
+    border: 1px solid var(--empleados-line);
+    border-top: 3px solid #a8c8ed;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 8px 26px rgba(31, 57, 84, 0.055) !important;
+}
+
+.vista-empleados .modulo-card .card-body h2 {
+    letter-spacing: -0.04em;
+}
+
+.vista-empleados .value-ink {
+    color: var(--empleados-ink);
+}
+
+.vista-empleados .value-purple {
+    color: #8478bd;
+}
+
+.vista-empleados .value-green {
+    color: #4a927d;
+}
+
+.vista-empleados .value-coral {
+    color: #d8756e;
+}
+
+.vista-empleados .icono-principal {
+    color: var(--empleados-blue);
+    font-size: 2rem;
+}
+
+.vista-empleados .text-primary {
+    color: var(--empleados-blue) !important;
+}
+
+.vista-empleados .form-control,
+.vista-empleados .form-select {
+    min-height: 42px;
+    border-color: #d8e1eb;
+    border-radius: 10px;
+    background-color: #fbfcfe;
+    color: var(--empleados-ink);
+}
+
+.vista-empleados .form-control:focus,
+.vista-empleados .form-select:focus {
+    border-color: #8ca9ef;
+    box-shadow: 0 0 0 3px rgba(66, 103, 213, 0.12);
+}
+
+.vista-empleados .table {
+    --bs-table-bg: transparent;
+    color: var(--empleados-ink);
+}
+
+.vista-empleados .table thead th {
+    border-bottom-color: var(--empleados-line);
+    background: #f6f8fc;
+    color: #718198;
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+
+.vista-empleados .modulo-card .card-body {
+    padding: 1.2rem !important;
+}
+
+.vista-empleados .modulo-card h6 {
+    margin-bottom: 0.3rem;
+    color: #78889a !important;
+    font-size: 0.73rem;
+    font-weight: 650;
+}
+
+.vista-empleados .modulo-card p {
+    color: #8291a3 !important;
+}
+
+.vista-empleados .row.g-4>.col-md-12 .modulo-card {
+    border-top-color: transparent;
+}
+
+.employee-person {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.62rem;
+    color: #2c4056;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.employee-avatar {
+    display: inline-grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 0.65rem;
+    font-weight: 800;
+}
+
+.avatar-blue {
+    background: #e6edff;
+    color: #4267d5;
+}
+
+.avatar-mint {
+    background: #e1f3eb;
+    color: #34866f;
+}
+
+.avatar-lilac {
+    background: #f0edfb;
+    color: #8478bd;
+}
+
+.avatar-sand {
+    background: #fff1e0;
+    color: #b57a39;
+}
+
+.role-pill,
+.employee-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.58rem;
+    border-radius: 99px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.role-admin {
+    background: #edf0ff;
+    color: #5c63a8;
+}
+
+.role-finance {
+    background: #e9f3ff;
+    color: #4267a4;
+}
+
+.role-sales {
+    background: #e7f5ee;
+    color: #33836c;
+}
+
+.role-warehouse {
+    background: #fff1e5;
+    color: #a76b32;
+}
+
+.status-active {
+    background: #e1f5ea;
+    color: #288165;
+}
+
+.status-inactive {
+    background: #f1f3f5;
+    color: #718198;
+}
+
+.vista-empleados .table {
+    --bs-table-bg: transparent;
+    margin-bottom: 0;
+}
+
+.vista-empleados .table tbody td {
+    padding: 0.8rem 0.6rem;
+    border-bottom-color: #edf1f5;
+    color: #52657a;
+    font-size: 0.76rem;
+    vertical-align: middle;
+}
+
+.vista-empleados .table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.vista-empleados .table .btn-outline-primary {
+    border-color: #d7e1fb;
+    color: #4967bf;
+    font-size: 0.68rem;
+}

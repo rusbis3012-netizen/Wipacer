@@ -3,151 +3,224 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../Assets/Panel.css">
     <title>WIPACER - Empleados</title>
-    <style>
-        .header-mr {
-            background-color: #6F9FCB;
-            color: white;
-            padding: 20px 30px;
-        }
-
-        .modulo-card {
-            border-top: 4px solid #6F9FCB;
-            border-radius: 10px;
-        }
-
-        .icono-principal {
-            font-size: 40px;
-            color: #6F9FCB;
-        }
-
-        .boton-registrar {
-            background-color: #6F9FCB;
-            color: white;
-            border: none;
-        }
-
-        .boton-registrar:hover {
-            background-color: #6F9FCB;
-            color: white;
-        }
-    </style>
+    <link rel="stylesheet" href="../Assets/Empleados.css">
 </head>
 
-<body class="bg-light">
-
-    <div class="header-mr d-flex justify-content-between align-items-center">
-        <h3>WIPACER - Empleados</h3>
-        <div class="text-end">
-            <small id="nombreUsuario"></small>
-            <button class="btn btn-danger btn-sm m-1" onclick="cerrarSesion()">
-                <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
-            </button>
-        </div>
-    </div>
-
-    <div class="container py-4">
-
-        <header class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-            <div>
-                <h4 class="fw-bold mb-1" style="color: #1A2838;">Gestión de Empleados y Roles</h4>
-                <p class="text-secondary mb-0">Administra, consulta y asigna los roles de tus empleados</p>
+<body class="app-shell vista-empleados">
+    <aside class="app-sidebar">
+        <a class="app-brand" href="Welcome.html">
+            <span class="app-brand-mark">W</span>
+            <span class="app-brand-copy">Wipacer<small>GESTIÓN EMPRESARIAL</small></span>
+        </a>
+        <nav class="app-navigation" aria-label="Navegación principal">
+            <span class="app-nav-label">General</span>
+            <a class="app-nav-link" href="Welcome.html"><span class="app-nav-icon"><i
+                        class="bi bi-house-door-fill"></i></span>Panel principal</a>
+            <span class="app-nav-label">Operación</span>
+            <a class="app-nav-link" href="Bodegas.html"><span class="app-nav-icon"><i
+                        class="bi bi-geo-alt-fill"></i></span>Monitoreo y bodegas</a>
+            <a class="app-nav-link" href="Inventario.html"><span class="app-nav-icon"><i
+                        class="bi bi-box-seam-fill"></i></span>Inventario</a>
+            <a class="app-nav-link" href="Ventas.html"><span class="app-nav-icon"><i
+                        class="bi bi-graph-up-arrow"></i></span>Ventas</a>
+            <a class="app-nav-link" href="Facturacion.html"><span class="app-nav-icon"><i
+                        class="bi bi-receipt-cutoff"></i></span>Facturación</a>
+            <a class="app-nav-link" href="Documentacion.html"><span class="app-nav-icon"><i
+                        class="bi bi-folder2-open"></i></span>Documentación</a>
+            <span class="app-nav-label">Administración</span>
+            <a class="app-nav-link" href="Empleados.html" aria-current="page"><span class="app-nav-icon"><i
+                        class="bi bi-people-fill"></i></span>Empleados</a>
+            <span class="app-nav-label">Empresa</span>
+            <a class="app-nav-link" href="Servicios.html"><span class="app-nav-icon"><i
+                        class="bi bi-stars"></i></span>Conoce Wipacer</a>
+        </nav>
+        <div class="app-sidebar-bottom">
+            <div class="app-account">
+                <span class="app-avatar">AD</span>
+                <span class="app-account-name">Administrador<small id="nombreUsuario">Sucursal Norte</small></span>
             </div>
-
-            <button type="button" class="btn boton-registrar rounded-3 px-4 py-2" data-bs-toggle="modal" data-bs-target="#modalEmpleado">
-                + Registrar Empleado
-            </button>
+            <a class="app-logout" href="Login.html">Cerrar sesión</a>
+        </div>
+    </aside>
+    <div class="app-main">
+        <header class="app-topbar">
+            <div class="app-branch"><span class="app-branch-dot"></span>Sucursal Norte⌄</div>
+            <label class="app-search"><span>⌕</span><input type="search"
+                    placeholder="Buscar o ejecutar comando"></label>
+            <div class="app-topbar-actions">
+                <a class="app-icon-button" href="Documentacion.html" aria-label="Notificaciones">♧</a>
+                <span class="app-avatar" aria-label="Perfil">AD</span>
+            </div>
         </header>
+        <main class="app-content">
 
-        <section class="row g-4 mb-4">
-            <article class="col-12 col-md-6 col-xl-3">
-                <div class="card modulo-card h-100 shadow-sm bg-white">
-                    <div class="card-body p-4">
-                        <h6 class="card-title text-secondary">Empleados totales</h6>
-                        <h2 class="fw-bold my-2" style="color: #1A2838;">4</h2>
-                        <p class="text-secondary small mb-0">Empleados Registrados</p>
-                    </div>
-                </div>
-            </article>
+            <div class="container py-4">
 
-            <article class="col-12 col-md-6 col-xl-3">
-                <div class="card modulo-card h-100 shadow-sm bg-white">
-                    <div class="card-body p-4">
-                        <h6 class="card-title text-secondary">Activos</h6>
-                        <h2 class="fw-bold my-2" style="color: #9B91C9;">3</h2>
-                        <p class="text-secondary small mb-0">Con acceso activo</p>
-                    </div>
-                </div>
-            </article>
-
-            <article class="col-12 col-md-6 col-xl-3">
-                <div class="card modulo-card h-100 shadow-sm bg-white">
-                    <div class="card-body p-4">
-                        <h6 class="card-title text-secondary">Roles Asignados</h6>
-                        <h2 class="fw-bold my-2" style="color: #A9C7BB;">4</h2>
-                        <p class="text-secondary small mb-0">Perfiles configurados</p>
-                    </div>
-                </div>
-            </article>
-
-            <article class="col-12 col-md-6 col-xl-3">
-                <div class="card modulo-card h-100 shadow-sm bg-white">
-                    <div class="card-body p-4">
-                        <h6 class="card-title text-secondary">Inactivos</h6>
-                        <h2 class="fw-bold my-2" style="color: #E8847C;">1</h2>
-                        <p class="text-secondary small mb-0">Sin acceso al sistema</p>
-                    </div>
-                </div>
-            </article>
-        </section>
-
-        <div class="row g-4">
-            <div class="col-md-12">
-                <div class="card modulo-card shadow-sm p-4 bg-white">
-
-                    <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
-                        <i class="bi bi-people-fill icono-principal"></i>
+                <header class="app-page-heading d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div class="module-heading-copy">
+                        <span class="module-heading-icon" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
                         <div>
-                            <h4 class="text-primary m-0">Directorio de Empleados y Asignación de Roles</h4>
-                            <span class="small text-muted">Busque empleados y seleccione el rol correspondiente en el sistema.</span>
+                            <h4 class="fw-bold mb-1">Gestión de Empleados y Roles</h4>
+                            <p class="text-secondary mb-0">Administra, consulta y asigna los roles de tus empleados</p>
                         </div>
                     </div>
 
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-8">
-                            <input type="text" class="form-control" placeholder="Buscar empleado por nombre o correo...">
-                        </div>
-                        <div class="col-md-4">
-                            <select class="form-select">
-                                <option value="">Todos los roles</option>
-                                <option value="admin">Administrador</option>
-                                <option value="facturacion">Facturación</option>
-                                <option value="inventario">Inventario</option>
-                                <option value="vendedor">Vendedor</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table align-middle">
-                            <thead class="table-light">
-                                <tr class="text-center small ">
-                                    <th>N°</th>
-                                    <th>Empleado</th>
-                                    <th>Correo</th>
-                                    <th>Rol Asignado</th>
-                                    <th>Estado</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                        </table>
-                    </div>
+                    <button type="button" class="btn boton-registrar rounded-3 px-4 py-2" data-bs-toggle="modal"
+                        data-bs-target="#modalEmpleado">
+                        + Registrar Empleado
+                    </button>
+                </header>
 
+                <section class="row g-4 mb-4">
+                    <article class="col-12 col-md-6 col-xl-3">
+                        <div class="card modulo-card h-100 shadow-sm bg-white">
+                            <div class="card-body p-4">
+                                <span class="metric-icon metric-blue"><i class="bi bi-people"
+                                        aria-hidden="true"></i></span>
+                                <h6 class="card-title text-secondary">Empleados totales</h6>
+                                <h2 class="fw-bold my-2 value-ink">4</h2>
+                                <p class="text-secondary small mb-0">Empleados Registrados</p>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="col-12 col-md-6 col-xl-3">
+                        <div class="card modulo-card h-100 shadow-sm bg-white">
+                            <div class="card-body p-4">
+                                <span class="metric-icon metric-green"><i class="bi bi-person-check-fill"
+                                        aria-hidden="true"></i></span>
+                                <h6 class="card-title text-secondary">Activos</h6>
+                                <h2 class="fw-bold my-2 value-purple">3</h2>
+                                <p class="text-secondary small mb-0">Con acceso activo</p>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="col-12 col-md-6 col-xl-3">
+                        <div class="card modulo-card h-100 shadow-sm bg-white">
+                            <div class="card-body p-4">
+                                <span class="metric-icon metric-purple"><i class="bi bi-person-badge-fill"
+                                        aria-hidden="true"></i></span>
+                                <h6 class="card-title text-secondary">Roles Asignados</h6>
+                                <h2 class="fw-bold my-2 value-green">4</h2>
+                                <p class="text-secondary small mb-0">Perfiles configurados</p>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="col-12 col-md-6 col-xl-3">
+                        <div class="card modulo-card h-100 shadow-sm bg-white">
+                            <div class="card-body p-4">
+                                <span class="metric-icon metric-coral"><i class="bi bi-person-x-fill"
+                                        aria-hidden="true"></i></span>
+                                <h6 class="card-title text-secondary">Inactivos</h6>
+                                <h2 class="fw-bold my-2 value-coral">1</h2>
+                                <p class="text-secondary small mb-0">Sin acceso al sistema</p>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <div class="row g-4">
+                    <div class="col-md-12">
+                        <div class="card modulo-card shadow-sm p-4 bg-white">
+
+                            <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
+                                <i class="bi bi-people-fill icono-principal"></i>
+                                <div>
+                                    <h4 class="text-primary m-0">Directorio de Empleados y Asignación de Roles</h4>
+                                    <span class="small text-muted">Busque empleados y seleccione el rol correspondiente
+                                        en el sistema.</span>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control"
+                                        placeholder="Buscar empleado por nombre o correo...">
+                                </div>
+                                <div class="col-md-4">
+                                    <select class="form-select">
+                                        <option value="">Todos los roles</option>
+                                        <option value="admin">Administrador</option>
+                                        <option value="facturacion">Facturación</option>
+                                        <option value="inventario">Inventario</option>
+                                        <option value="vendedor">Vendedor</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table align-middle">
+                                    <thead class="table-light">
+                                        <tr class="text-center small ">
+                                            <th>N°</th>
+                                            <th>Empleado</th>
+                                            <th>Correo</th>
+                                            <th>Rol Asignado</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center">01</td>
+                                            <td><span class="employee-person"><span
+                                                        class="employee-avatar avatar-blue">MR</span>María Fernanda
+                                                    Rojas</span></td>
+                                            <td>mrojas@wipacer.co</td>
+                                            <td><span class="role-pill role-admin">Administradora</span></td>
+                                            <td><span class="employee-status status-active">Activo</span></td>
+                                            <td><button type="button" class="btn btn-sm btn-outline-primary">Ver
+                                                    perfil</button></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center">02</td>
+                                            <td><span class="employee-person"><span
+                                                        class="employee-avatar avatar-mint">CR</span>Carlos Andrés
+                                                    Rincón</span></td>
+                                            <td>crincon@wipacer.co</td>
+                                            <td><span class="role-pill role-finance">Facturación</span></td>
+                                            <td><span class="employee-status status-active">Activo</span></td>
+                                            <td><button type="button" class="btn btn-sm btn-outline-primary">Ver
+                                                    perfil</button></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center">03</td>
+                                            <td><span class="employee-person"><span
+                                                        class="employee-avatar avatar-lilac">LD</span>Laura Camila
+                                                    Duarte</span></td>
+                                            <td>lduarte@wipacer.co</td>
+                                            <td><span class="role-pill role-sales">Vendedora</span></td>
+                                            <td><span class="employee-status status-active">Activo</span></td>
+                                            <td><button type="button" class="btn btn-sm btn-outline-primary">Ver
+                                                    perfil</button></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center">04</td>
+                                            <td><span class="employee-person"><span
+                                                        class="employee-avatar avatar-sand">JS</span>Julián Esteban
+                                                    Sosa</span></td>
+                                            <td>jsosa@wipacer.co</td>
+                                            <td><span class="role-pill role-warehouse">Bodeguero</span></td>
+                                            <td><span class="employee-status status-inactive">Inactivo</span></td>
+                                            <td><button type="button" class="btn btn-sm btn-outline-primary">Ver
+                                                    perfil</button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
 
+            </div>
+        </main>
     </div>
 </body>
 

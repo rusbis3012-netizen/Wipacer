@@ -1,0 +1,129 @@
+:root {
+    --docs-primary: #4267d5;
+    --docs-secondary: #9186c7;
+    --docs-success: #438d77;
+    --docs-alert: #d8756e;
+    --docs-ink: #243b53;
+    --docs-muted: #718198;
+    --docs-line: #dce5ed;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.vista-documentacion {
+    min-height: 100vh;
+    color: var(--docs-ink);
+    background:
+        radial-gradient(ellipse at 86% 13%, rgba(211, 241, 232, 0.58), transparent 34rem),
+        #f2f6fa;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.vista-documentacion .app-content>.container {
+    max-width: 1440px;
+    padding-block: 1.75rem !important;
+}
+
+.vista-documentacion .app-content>.container>.d-flex h4 {
+    color: var(--docs-ink);
+    font-size: clamp(1.2rem, 2vw, 1.55rem);
+    font-weight: 750;
+    letter-spacing: -0.03em;
+}
+
+.vista-documentacion .app-content>.container>.d-flex p {
+    color: var(--docs-muted) !important;
+}
+
+.modulo-card {
+    border: 1px solid var(--docs-line);
+    border-top: 3px solid #a8c8ed;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 8px 26px rgba(31, 57, 84, 0.055) !important;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.modulo-card:hover {
+    border-top-color: var(--docs-primary);
+    box-shadow: 0 12px 30px rgba(31, 57, 84, 0.09) !important;
+}
+
+.card-accent-purple {
+    border-top-color: var(--docs-secondary);
+}
+
+.card-accent-green {
+    border-top-color: var(--docs-success);
+}
+
+.card-accent-coral {
+    border-top-color: var(--docs-alert);
+}
+
+.value-purple {
+    color: var(--docs-secondary);
+}
+
+.value-green {
+    color: var(--docs-success);
+}
+
+.value-coral {
+    color: var(--docs-alert);
+}
+
+.text-wipacer-primary {
+    color: var(--docs-primary);
+}
+
+.icono-principal {
+    color: var(--docs-primary);
+    font-size: 1.85rem;
+}
+
+.btn-wipacer {
+    border: 0;
+    background: var(--docs-primary);
+    color: #fff;
+    font-weight: 700;
+}
+
+.btn-wipacer:hover {
+    background: #3558c4;
+    color: #fff;
+}
+
+.vista-documentacion .form-control,
+.vista-documentacion .form-select {
+    min-height: 42px;
+    border-color: #d8e1eb;
+    border-radius: 10px;
+    background-color: #fbfcfe;
+    color: var(--docs-ink);
+}
+
+.vista-documentacion .form-control:focus,
+.vista-documentacion .form-select:focus {
+    border-color: #8ca9ef;
+    box-shadow: 0 0 0 3px rgba(66, 103, 213, 0.12);
+}
+
+.vista-documentacion .table {
+    --bs-table-bg: transparent;
+    color: var(--docs-ink);
+}
+
+.vista-documentacion .table thead th {
+    border-bottom-color: var(--docs-line);
+    background: #f6f8fc;
+    color: #718198;
+    font-size: 0.7rem;
+    white-space: nowrap;
+}
+
+.vista-documentacion .modal-content {
+    border-radius: 16px;
+}
