@@ -3,9 +3,14 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
     <title>WIPACER - Empleados</title>
+
     <style>
         .header-mr {
             background-color: #6F9FCB;
@@ -30,8 +35,16 @@
         }
 
         .boton-registrar:hover {
-            background-color: #6F9FCB;
+            background-color: #5B8DBB;
             color: white;
+        }
+
+        .tabla-empleados th {
+            white-space: nowrap;
+        }
+
+        .tabla-empleados td {
+            white-space: nowrap;
         }
     </style>
 </head>
@@ -39,116 +52,359 @@
 <body class="bg-light">
 
     <div class="header-mr d-flex justify-content-between align-items-center">
+
         <h3>WIPACER - Empleados</h3>
+
         <div class="text-end">
             <small id="nombreUsuario"></small>
+
             <button class="btn btn-danger btn-sm m-1" onclick="cerrarSesion()">
-                <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                <i class="bi bi-box-arrow-right"></i>
+                Cerrar Sesión
             </button>
         </div>
+
     </div>
 
     <div class="container py-4">
 
         <header class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
             <div>
-                <h4 class="fw-bold mb-1" style="color: #1A2838;">Gestión de Empleados y Roles</h4>
-                <p class="text-secondary mb-0">Administra, consulta y asigna los roles de tus empleados</p>
+                <h4 class="fw-bold mb-1" style="color: #1A2838;">
+                    Gestión de Empleados
+                </h4>
+
+                <p class="text-secondary mb-0">
+                    Administra, consulta y registra los empleados de tu empresa
+                </p>
             </div>
 
-            <button type="button" class="btn boton-registrar rounded-3 px-4 py-2" data-bs-toggle="modal" data-bs-target="#modalEmpleado">
-                + Registrar Empleado
+            <button type="button"
+                class="btn boton-registrar rounded-3 px-4 py-2"
+                data-bs-toggle="modal"
+                data-bs-target="#modalEmpleado">
+                +Registrar Empleado
+
             </button>
+
         </header>
 
         <section class="row g-4 mb-4">
             <article class="col-12 col-md-6 col-xl-3">
+
                 <div class="card modulo-card h-100 shadow-sm bg-white">
+
                     <div class="card-body p-4">
-                        <h6 class="card-title text-secondary">Empleados totales</h6>
-                        <h2 class="fw-bold my-2" style="color: #1A2838;">4</h2>
-                        <p class="text-secondary small mb-0">Empleados Registrados</p>
+
+                        <h6 class="card-title text-secondary">
+                            Empleados totales
+                        </h6>
+
+                        <h2 class="fw-bold my-2" style="color: #1A2838;">
+                            0
+                        </h2>
+
+                        <p class="text-secondary small mb-0">
+                            Empleados registrados
+                        </p>
+
                     </div>
+
                 </div>
+
             </article>
 
             <article class="col-12 col-md-6 col-xl-3">
+
                 <div class="card modulo-card h-100 shadow-sm bg-white">
+
                     <div class="card-body p-4">
-                        <h6 class="card-title text-secondary">Activos</h6>
-                        <h2 class="fw-bold my-2" style="color: #9B91C9;">3</h2>
-                        <p class="text-secondary small mb-0">Con acceso activo</p>
+
+                        <h6 class="card-title text-secondary">
+                            Activos
+                        </h6>
+
+                        <h2 class="fw-bold my-2" style="color: #9B91C9;">
+                            0
+                        </h2>
+
+                        <p class="text-secondary small mb-0">
+                            Con acceso activo
+                        </p>
+
                     </div>
+
                 </div>
+
             </article>
 
             <article class="col-12 col-md-6 col-xl-3">
+
                 <div class="card modulo-card h-100 shadow-sm bg-white">
+
                     <div class="card-body p-4">
-                        <h6 class="card-title text-secondary">Roles Asignados</h6>
-                        <h2 class="fw-bold my-2" style="color: #A9C7BB;">4</h2>
-                        <p class="text-secondary small mb-0">Perfiles configurados</p>
+
+                        <h6 class="card-title text-secondary">
+                            Salarios registrados
+                        </h6>
+
+                        <h2 class="fw-bold my-2" style="color: #A9C7BB;">
+                            $0
+                        </h2>
+
+                        <p class="text-secondary small mb-0">
+                            Total de salarios
+                        </p>
+
                     </div>
+
                 </div>
+
             </article>
 
             <article class="col-12 col-md-6 col-xl-3">
+
                 <div class="card modulo-card h-100 shadow-sm bg-white">
+
                     <div class="card-body p-4">
-                        <h6 class="card-title text-secondary">Inactivos</h6>
-                        <h2 class="fw-bold my-2" style="color: #E8847C;">1</h2>
-                        <p class="text-secondary small mb-0">Sin acceso al sistema</p>
+
+                        <h6 class="card-title text-secondary">
+                            Inactivos
+                        </h6>
+
+                        <h2 class="fw-bold my-2" style="color: #E8847C;">
+                            0
+                        </h2>
+
+                        <p class="text-secondary small mb-0">
+                            Sin acceso activo
+                        </p>
+
                     </div>
+
                 </div>
+
             </article>
+
         </section>
 
         <div class="row g-4">
+
             <div class="col-md-12">
+
                 <div class="card modulo-card shadow-sm p-4 bg-white">
 
                     <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
+
                         <i class="bi bi-people-fill icono-principal"></i>
+
                         <div>
-                            <h4 class="text-primary m-0">Directorio de Empleados y Asignación de Roles</h4>
-                            <span class="small text-muted">Busque empleados y seleccione el rol correspondiente en el sistema.</span>
+                            <h4 class="text-primary m-0">
+                                Directorio de Empleados
+                            </h4>
+
+                            <span class="small text-muted">
+                                Consulta la información de los empleados registrados.
+                            </span>
                         </div>
+
                     </div>
 
                     <div class="row g-3 mb-4">
+
                         <div class="col-md-8">
-                            <input type="text" class="form-control" placeholder="Buscar empleado por nombre o correo...">
+
+                            <input type="text"
+                                class="form-control"
+                                id="buscarEmpleado"
+                                placeholder="Buscar empleado por documento...">
+
                         </div>
+
                         <div class="col-md-4">
-                            <select class="form-select">
-                                <option value="">Todos los roles</option>
-                                <option value="admin">Administrador</option>
-                                <option value="facturacion">Facturación</option>
-                                <option value="inventario">Inventario</option>
-                                <option value="vendedor">Vendedor</option>
+
+                            <select class="form-select" id="filtroEstado">
+
+                                <option value="">
+                                    Todos los estados
+                                </option>
+
+                                <option value="Activo">
+                                    Activo
+                                </option>
+
+                                <option value="Inactivo">
+                                    Inactivo
+                                </option>
+
                             </select>
+
                         </div>
+
                     </div>
                     <div class="table-responsive">
-                        <table class="table align-middle">
+
+                        <table class="table table-hover align-middle tabla-empleados">
+
                             <thead class="table-light">
-                                <tr class="text-center small ">
+
+                                <tr class="text-center small">
+
                                     <th>N°</th>
-                                    <th>Empleado</th>
-                                    <th>Correo</th>
-                                    <th>Rol Asignado</th>
+                                    <th>Documento</th>
+                                    <th>Fecha de Ingreso</th>
+                                    <th>Salario</th>
                                     <th>Estado</th>
                                     <th>Acciones</th>
+
                                 </tr>
+
                             </thead>
+
+                            <tbody id="listaEmpleados">
+
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        No hay empleados para mostrar.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
                         </table>
+
                     </div>
 
                 </div>
+
             </div>
+
         </div>
 
     </div>
+
+
+    <div class="modal fade" id="modalEmpleado" tabindex="-1" aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        Registrar Empleado
+                    </h5>
+
+                    <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <form id="formEmpleado">
+                        <div id="mensajeEmpleado" class="mb-3" role="status" aria-live="polite"></div>
+                        <div class="mb-3">
+
+                            <label for="Documento" class="form-label">
+                                Documento
+                            </label>
+
+                            <input type="text"
+                                class="form-control"
+                                id="Documento"
+                                name="Documento"
+                                maxlength="30"
+                                required>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label for="FechaIngreso" class="form-label">
+                                Fecha de ingreso
+                            </label>
+
+                            <input type="date"
+                                class="form-control"
+                                id="FechaIngreso"
+                                name="FechaIngreso"
+                                required>
+
+                        </div>
+                        <div class="mb-3">
+
+                            <label for="Salario" class="form-label">
+                                Salario
+                            </label>
+
+                            <input type="number"
+                                class="form-control"
+                                id="Salario"
+                                name="Salario"
+                                min="0"
+                                step="0.01"
+                                value="0.00"
+                                required>
+
+                        </div>
+                        <div class="mb-3">
+
+                            <label for="Estado" class="form-label">
+                                Estado
+                            </label>
+
+                            <select class="form-select"
+                                id="Estado"
+                                name="Estado"
+                                required>
+
+                                <option value="Activo">
+                                    Activo
+                                </option>
+
+                                <option value="Inactivo">
+                                    Inactivo
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                        form="formEmpleado"
+                        class="btn boton-registrar">
+                        Guardar Empleado
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../Controladores/Empleados.js"></script>
+
 </body>
 
 </html>
