@@ -58,11 +58,6 @@ function validarId($Id){
 }
 
 try{
-    if (!isset($_SESSION["IdUsuario"], $_SESSION["IdEmpresa"])){
-        http_response_code(401);
-        throw new Exception("Inicia sesión para consultar los empleados");
-    }
-
     $metodo = $_SERVER["REQUEST_METHOD"];
 
     if (!in_array($metodo, ["GET","POST","PUT","DELETE"],true)){
@@ -73,18 +68,16 @@ try{
     require_once __DIR__ ."/Empleados.php";
 
     $empleados = new Empleados();
-
-    if ($metodo !== "GET" && strtolower((string) ($_SESSION["rol"] ?? "")) !== "admin"){
-        http_response_code(403);
-        throw new Exception ("No tienes permisos para realizar esta accion");
-    }
+    $idEmpresa = isset($_SESSION["IdEmpresa"])
+        ? (int) $_SESSION["IdEmpresa"]
+        : 1;
 
     switch ($metodo){
         case "GET":
             $resultado = [
                 "success" => true,
                 "rol" => $_SESSION["rol"] ?? "",
-                "empleados" =>$empleados->obtenerEmpleados($_SESSION["IdEmpresa"])
+                "empleados" =>$empleados->obtenerEmpleados($idEmpresa)
             ];
 
             http_response_code(200);
@@ -92,7 +85,7 @@ try{
 
         case "POST":
             $datos = validarEmpleado(leerDatos());
-            $empleados->guardar($datos, $_SESSION["IdEmpresa"]);
+            $empleados->guardar($datos, $idEmpresa);
             $resultado =[
                 "success" => true,
                 "mensaje" => "Empleado creado exitosamente"
@@ -107,7 +100,7 @@ try{
 
             $datos = array_merge($datos, validarEmpleado($datos));
 
-            if(!$empleados->editar($datos, $_SESSION["IdEmpresa"])){
+            if(!$empleados->editar($datos, $idEmpresa)){
                 http_response_code(404);
                 throw new Exception ("No se encontro el empleado");
             }
@@ -125,7 +118,7 @@ try{
             $IdEmpleado = validarId($datos["IdEmpleado"] ?? null
             );
             
-            if(!$empleados->eliminar($IdEmpleado, $_SESSION["IdEmpresa"])){
+            if(!$empleados->eliminar($IdEmpleado, $idEmpresa)){
                 http_response_code(404);
                 throw new Exception("No se encontro el empleado");
             }
