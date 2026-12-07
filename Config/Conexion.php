@@ -2,7 +2,7 @@
 class Conexion
 {
     private $host = "localhost";
-    private $baseDatos = "wipacer";
+    private $baseDatos = "bd_wipacer";
     private $user = "root";
     private $contraseña = "";
 
