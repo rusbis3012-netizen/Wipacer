@@ -1,224 +1,128 @@
 <?php
 session_start();
-
-header("Content-Type: application/json"); //la respuesta sera en formato json
-
-if (
-    !isset($_SESSION['IdUsuario']) || // verifica que exista no sea null, y que si tengamos al usuario identificado
-    !isset($_SESSION['IdEmpresa'])
-){
-    http_response_code(401);
-    echo json_encode([
-        "success" => false,
-        "mensaje" => "Debes iniciar sesion para registrar ventas"
-    ]);
-    exit;
-}
-require_once "../Config/Conexion.php";
-
-
-$conexion = new Conexion();
-$pdo = $conexion->conectar();
-
-
+header("Content-Type: application/json");
+require_once __DIR__ . "/../Config/Conexion.php";
 
 $datos = json_decode(file_get_contents("php://input"), true);
-// file_get_contents("php://input" lee la peticion de http
-
-if(!$datos){
-    echo json_encode([
-        "success" => false,
-        "mensaje" => "No se recibieron los datos correctamente"
-    ]);
-    exit;
-}
-
-if (
+if (!is_array($datos) ||
     empty($datos["cliente"]) ||
     empty($datos["producto"]) ||
     empty($datos["cantidad"]) ||
-    empty($datos["metodoPago"])
-){
-    echo json_encode([
-         
-        "success" => false,
-        "mensaje" => "Todos los campos son obligatorios"
-     ]);
-    exit;
-   
-}
-
-if(
-    !is_numeric($datos["cantidad"]) || //comprueba que sea numerico
-    (int)$datos["cantidad"] != $datos["cantidad"] || 
-    $datos["cantidad"] <= 0 // || = o
-
-){
-    echo json_encode([
-        "success"=> false,
-        "mensaje" => "La cantidad y el precio deben ser mayores a cero"
-    ]);
-    exit;
-
-  
-  
-}
-
-$consultaCliente = $pdo->prepare("
-SELECT IdCliente
-FROM cliente
-WHERE IdCliente = :IdCliente
-AND IdEmpresa = :IdEmpresa
-");
-
-$consultaCliente->execute([
-    ':IdCliente' => $datos["cliente"],
-    ':IdEmpresa' => $_SESSION['IdEmpresa']
-]);
-
-$cliente = $consultaCliente->fetch();
-
-if (!$cliente){
-    echo json_encode([
-        "success" => false,
-        "mensaje" => "El cliente no exite o no pertenece a tu empresa"
-    ]);
-    exit;
-}
-try{
-
-
-$pdo->beginTransaction();
-// protege el registro de la venta 
-//agrupa las operaciones en la bd y si algo falla los podemos deshacer
-$consultaProducto = $pdo->prepare("
-SELECT 
-        i.IdInventario,
-        i.CantidadDisponible,
-        p.PrecioVenta
-    FROM producto p
-    INNER JOIN inventario i ON p.IdProducto = i.IdProducto
-    WHERE p.IdProducto = :IdProducto
-    AND p.IdEmpresa = :IdEmpresa
-    AND i.CantidadDisponible >= :Cantidad
-    LIMIT 1 FOR UPDATE
-
-");
-$consultaProducto->execute([
-    ':IdProducto' => $datos["producto"],
-    ':IdEmpresa' => $_SESSION['IdEmpresa'],
-    ':Cantidad' => $datos["cantidad"]
-
-]);
-
-$producto = $consultaProducto->fetch();
-if(!$producto){
-
-$pdo-> rollback();
-
-    echo json_encode([
-        "success" => false,
-        "mensaje" => "El producto no exite o no tiene suficiente inventario"
-    ]);
+    empty($datos["metodoPago"])) {
+    http_response_code(400);
+    echo json_encode(["success" => false, "mensaje" => "Completa todos los campos"]);
     exit;
 }
 
-$precioReal = $producto['PrecioVenta']; //obtiene el precio de sql
-$total = $datos["cantidad"] * $precioReal;
+$cantidad = filter_var($datos["cantidad"], FILTER_VALIDATE_INT);
+if ($cantidad === false || $cantidad <= 0) {
+    http_response_code(400);
+    echo json_encode(["success" => false, "mensaje" => "La cantidad debe ser mayor que cero"]);
+    exit;
+}
 
+$metodos = [
+    "Efectivo" => "Efectivo",
+    "Transferencia" => "Transferencia",
+    "Tarjeta" => "Tarjeta",
+    "Nequi" => "Otro",
+    "Daviplata" => "Otro"
+];
+$metodo = $metodos[$datos["metodoPago"]] ?? null;
+if ($metodo === null) {
+    http_response_code(400);
+    echo json_encode(["success" => false, "mensaje" => "Selecciona un método de pago válido"]);
+    exit;
+}
 
+try {
+    $pdo = (new Conexion())->conectar();
+    $pdo->beginTransaction();
 
-$consultaVenta = $pdo->prepare("
-    INSERT INTO venta (
-        IdEmpresa,
-        IdCliente,
-        IdUsuario,
-        MetodoPago,
-        Estado,
-        Total
-    ) VALUES (
-        :IdEmpresa,
-        :IdCliente,
-        :IdUsuario,
-        :MetodoPago,
-        :Estado,
-        :Total
-    )
-");
+    $cliente = $pdo->prepare("SELECT id_cliente FROM clientes WHERE id_cliente = :id");
+    $cliente->execute([":id" => $datos["cliente"]]);
+    if (!$cliente->fetchColumn()) throw new RuntimeException("El cliente no existe");
 
-$consultaVenta->execute([
-    ':IdEmpresa' => $_SESSION['IdEmpresa'],
-    ':IdCliente' => $datos["cliente"],
-    ':IdUsuario' => $_SESSION['IdUsuario'],
-    ':MetodoPago' => $datos["metodoPago"],
-    ':Estado' => 'Pagada',
-    ':Total' => $total
-]);
-
-$IdVenta = $pdo->lastInsertId(); // recupera IdVenta y la relaciona con detalle venta 
-
-$consultaDetalle = $pdo->prepare("
-    INSERT INTO detalleventa (
-        IdVenta,
-        IdProducto,
-        IdInventario,
-        Cantidad,
-        PrecioUnitario,
-        Subtotal
-    ) VALUES (
-        :IdVenta,
-        :IdProducto,
-        :IdInventario,
-        :Cantidad,
-        :PrecioUnitario,
-        :Subtotal
-    )
-");
-
-
-$consultaDetalle->execute([
-    ':IdVenta' => $IdVenta,
-    ':IdProducto' => $datos["producto"],
-    ':IdInventario' => $producto['IdInventario'],
-    ':Cantidad' => $datos["cantidad"],
-    ':PrecioUnitario' => $precioReal,
-    ':Subtotal' => $total
-]);
-
-$actualizarInventario = $pdo->prepare("
-    UPDATE inventario
-    SET CantidadDisponible = CantidadDisponible - :Cantidad,
-        FechaActualizacion = NOW()
-    WHERE IdInventario = :IdInventario
-");
-
-$actualizarInventario->execute([
-    ':Cantidad' => $datos["cantidad"],
-    ':IdInventario' => $producto['IdInventario']
-]);
-
-$pdo->commit(); // confirmar los cambios realizados en la transaction
-
-echo json_encode([
-    "success" => true,
-    "mensaje" => "Venta registrada correctamente",
-    "IdVenta" => $IdVenta
-]);
-
-}catch (Exception $error){
-    if($pdo->inTransaction()){ // verifica que haya una transactiona activa
-        $pdo->rollBack(); // deshace los cambios de la transaccion
+    $productoStmt = $pdo->prepare("
+        SELECT id_producto, precio_venta, stock_actual
+        FROM productos
+        WHERE id_producto = :id AND estado = 'Disponible'
+        LIMIT 1 FOR UPDATE
+    ");
+    $productoStmt->execute([":id" => $datos["producto"]]);
+    $producto = $productoStmt->fetch();
+    if (!$producto || (int) $producto["stock_actual"] < $cantidad) {
+        throw new RuntimeException("No hay suficiente inventario");
     }
 
-    error_log($error->getMessage()); 
+    $idUsuario = $_SESSION["IdUsuario"] ?? null;
+    if (!$idUsuario) {
+        $idUsuario = $pdo->query("SELECT id_usuario FROM usuarios WHERE estado = 'Activo' ORDER BY id_usuario LIMIT 1")->fetchColumn();
+    }
+    if (!$idUsuario) throw new RuntimeException("No hay un usuario disponible");
 
-    http_response_code(500);
+    $ultimo = (int) $pdo->query("SELECT COALESCE(MAX(id_venta), 0) FROM ventas")->fetchColumn();
+    $numeroVenta = "VTA-" . str_pad((string) ($ultimo + 1), 3, "0", STR_PAD_LEFT);
+    $precio = (float) $producto["precio_venta"];
+    $subtotal = $precio * $cantidad;
 
-    echo json_encode([
-        "success" => false,
-        "mensaje" => "No se pudo registrar la venta"
+    $insertarVenta = $pdo->prepare("
+        INSERT INTO ventas (
+            numero_venta, id_cliente, id_usuario, subtotal, impuesto, total, metodo_pago, estado
+        ) VALUES (
+            :numero, :cliente, :usuario, :subtotal, 0, :total, :metodo, 'Completada'
+        )
+    ");
+    $insertarVenta->execute([
+        ":numero" => $numeroVenta,
+        ":cliente" => $datos["cliente"],
+        ":usuario" => $idUsuario,
+        ":subtotal" => $subtotal,
+        ":total" => $subtotal,
+        ":metodo" => $metodo
+    ]);
+    $idVenta = (int) $pdo->lastInsertId();
+
+    $insertarDetalle = $pdo->prepare("
+        INSERT INTO detalle_ventas (
+            id_venta, id_producto, cantidad, precio_unitario, subtotal_linea
+        ) VALUES (
+            :venta, :producto, :cantidad, :precio, :subtotal
+        )
+    ");
+    $insertarDetalle->execute([
+        ":venta" => $idVenta,
+        ":producto" => $datos["producto"],
+        ":cantidad" => $cantidad,
+        ":precio" => $precio,
+        ":subtotal" => $subtotal
     ]);
 
-}
+    $actualizarStock = $pdo->prepare("
+        UPDATE productos
+        SET stock_actual = stock_actual - :cantidad,
+            estado = IF(stock_actual - :cantidad <= 0, 'Agotado', estado)
+        WHERE id_producto = :producto
+    ");
+    $actualizarStock->execute([
+        ":cantidad" => $cantidad,
+        ":producto" => $datos["producto"]
+    ]);
 
-?>
+    $pdo->commit();
+    echo json_encode([
+        "success" => true,
+        "mensaje" => "Venta registrada correctamente",
+        "IdVenta" => $idVenta,
+        "numeroVenta" => $numeroVenta,
+        "total" => $subtotal
+    ]);
+} catch (Throwable $error) {
+    if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
+    error_log($error->getMessage());
+    http_response_code(500);
+    echo json_encode([
+        "success" => false,
+        "mensaje" => $error instanceof RuntimeException ? $error->getMessage() : "No se pudo registrar la venta"
+    ]);
+}
