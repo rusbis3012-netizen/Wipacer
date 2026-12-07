@@ -5,6 +5,20 @@ COLLATE utf8mb4_unicode_ci;
 
 USE bd_wipacer;
 
+-- Empresas relacionadas con las cuentas de usuario
+CREATE TABLE empresa (
+    IdEmpresa INT AUTO_INCREMENT PRIMARY KEY,
+    NombreEmpresa VARCHAR(150) NOT NULL,
+    NIT VARCHAR(30) NOT NULL UNIQUE,
+    Telefono VARCHAR(20) NULL,
+    Correo VARCHAR(100) NULL,
+    Direccion VARCHAR(200) NULL,
+    Ciudad VARCHAR(100) NULL,
+    Logo VARCHAR(255) NULL,
+    Estado ENUM('Activo', 'Inactivo') DEFAULT 'Activo',
+    FechaRegistro DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
 -- 2. Tabla de Roles (Administrador, Empleado, Bodeguero, etc.)
 CREATE TABLE roles (
     id_rol INT AUTO_INCREMENT PRIMARY KEY,
@@ -15,12 +29,18 @@ CREATE TABLE roles (
 -- 3. Tabla de Usuarios (Soporta Login.html y Registro.html)
 CREATE TABLE usuarios (
     id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    id_empresa INT NULL,
     nombre_completo VARCHAR(120) NOT NULL,
     correo VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
+    telefono VARCHAR(20) NULL,
+    direccion VARCHAR(150) NULL,
+    documento VARCHAR(30) NULL,
     id_rol INT NOT NULL DEFAULT 2,
     estado ENUM('Activo', 'Inactivo') DEFAULT 'Activo',
     fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_empresa) REFERENCES empresa(IdEmpresa)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
     FOREIGN KEY (id_rol) REFERENCES roles(id_rol)
         ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;

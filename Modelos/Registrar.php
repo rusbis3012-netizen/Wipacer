@@ -50,22 +50,36 @@ try {
         }
     }
 
-    if (strlen($datos['Contrasena']) < 8) {
-        responder(400, ['success' => false, 'mensaje' => 'La contraseña debe tener al menos 8 caracteres.']);
+    $nombre = trim($datos['Nombre']);
+    $apellido = trim($datos['Apellido']);
+    $nombreCompleto = trim($nombre . ' ' . $apellido);
+    $longitudNombre = function ($valor) {
+        return function_exists('mb_strlen') ? mb_strlen($valor, 'UTF-8') : strlen($valor);
+    };
+
+    if ($longitudNombre($nombreCompleto) > 120) {
+        responder(400, ['success' => false, 'mensaje' => 'El nombre completo no puede superar 120 caracteres.']);
         exit;
     }
 
-    if (isset($datos['Direccion']) && !is_string($datos['Direccion'])) {
-        responder(400, ['success' => false, 'mensaje' => 'La dirección no es válida.']);
+    if (strlen($datos['Contrasena']) < 8 || strlen($datos['Contrasena']) > 100) {
+        responder(400, ['success' => false, 'mensaje' => 'La contraseña debe tener entre 8 y 100 caracteres.']);
         exit;
     }
 
-    if (isset($datos['Telefono']) && !is_string($datos['Telefono'])) {
-        responder(400, ['success' => false, 'mensaje' => 'El teléfono no es válido.']);
-        exit;
+    foreach (['Direccion' => 150, 'Telefono' => 20, 'Documento' => 30] as $campo => $maximo) {
+        if (isset($datos[$campo]) && !is_string($datos[$campo])) {
+            responder(400, ['success' => false, 'mensaje' => 'Los datos de contacto no son válidos.']);
+            exit;
+        }
+        if (isset($datos[$campo]) && $longitudNombre(trim($datos[$campo])) > $maximo) {
+            responder(400, ['success' => false, 'mensaje' => 'Revisa la longitud de los datos de contacto.']);
+            exit;
+        }
     }
 
-    if (!filter_var($datos['Correo'], FILTER_VALIDATE_EMAIL)) {
+    $correo = strtolower(trim($datos['Correo']));
+    if ($longitudNombre($correo) > 100 || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
         responder(400, ['success' => false, 'mensaje' => 'Ingresa un correo válido.']);
         exit;
     }
@@ -85,35 +99,42 @@ try {
         exit;
     }
 
-    $correo = trim($datos['Correo']);
-    $consulta = $conexion->prepare('SELECT 1 FROM usuario WHERE Correo = :Correo');
-    $consulta->execute([':Correo' => $correo]);
+    $consulta = $conexion->prepare('SELECT 1 FROM usuarios WHERE correo = :correo');
+    $consulta->execute([':correo' => $correo]);
     if ($consulta->fetchColumn()) {
         responder(409, ['success' => false, 'mensaje' => 'Ya existe una cuenta con ese correo.']);
         exit;
     }
 
-    $telefono = isset($datos['Telefono']) && trim($datos['Telefono']) !== '' ? trim($datos['Telefono']) : null;
-    $direccion = isset($datos['Direccion']) && trim($datos['Direccion']) !== '' ? trim($datos['Direccion']) : null;
-    if ($direccion !== null && strlen($direccion) > 50) {
-        responder(400, ['success' => false, 'mensaje' => 'La dirección no puede superar 50 caracteres.']);
+    $consulta = $conexion->prepare("SELECT id_rol FROM roles WHERE nombre_rol = 'Empleado'");
+    $consulta->execute();
+    $idRol = $consulta->fetchColumn();
+    if (!$idRol) {
+        responder(500, ['success' => false, 'mensaje' => 'No está configurado el rol de empleado.']);
         exit;
     }
 
+    $telefono = isset($datos['Telefono']) && trim($datos['Telefono']) !== '' ? trim($datos['Telefono']) : null;
+    $direccion = isset($datos['Direccion']) && trim($datos['Direccion']) !== '' ? trim($datos['Direccion']) : null;
+    $documento = isset($datos['Documento']) && trim($datos['Documento']) !== '' ? trim($datos['Documento']) : null;
     $contrasenaHash = password_hash($datos['Contrasena'], PASSWORD_DEFAULT);
 
     $consulta = $conexion->prepare(
-        'INSERT INTO usuario (IdEmpresa, Nombre, Apellido, Correo, Contrasena, Telefono, Direccion)
-         VALUES (:IdEmpresa, :Nombre, :Apellido, :Correo, :Contrasena, :Telefono, :Direccion)'
+        'INSERT INTO usuarios (
+            id_empresa, nombre_completo, correo, password, id_rol, telefono, direccion, documento
+         ) VALUES (
+            :id_empresa, :nombre_completo, :correo, :password, :id_rol, :telefono, :direccion, :documento
+         )'
     );
     $consulta->execute([
-        ':IdEmpresa' => $idEmpresa,
-        ':Nombre' => trim($datos['Nombre']),
-        ':Apellido' => trim($datos['Apellido']),
-        ':Correo' => $correo,
-        ':Contrasena' => $contrasenaHash,
-        ':Telefono' => $telefono,
-        ':Direccion' => $direccion
+        ':id_empresa' => $idEmpresa,
+        ':nombre_completo' => $nombreCompleto,
+        ':correo' => $correo,
+        ':password' => $contrasenaHash,
+        ':id_rol' => $idRol,
+        ':telefono' => $telefono,
+        ':direccion' => $direccion,
+        ':documento' => $documento
     ]);
 
     responder(201, ['success' => true, 'mensaje' => 'La cuenta se registró correctamente.']);
@@ -124,5 +145,8 @@ try {
         exit;
     }
 
+    responder(500, ['success' => false, 'mensaje' => 'Error interno al registrar la cuenta.']);
+} catch (Throwable $error) {
+    error_log($error->getMessage());
     responder(500, ['success' => false, 'mensaje' => 'Error interno al registrar la cuenta.']);
 }
