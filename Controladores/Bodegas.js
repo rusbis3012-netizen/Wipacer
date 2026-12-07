@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const API_URL = "../Modelos/bodegas.php";
+    const API_URL = "../Modelos/Bodegas.php";
 
     const btnToggle = document.getElementById("btnToggleSidebar");
     const sidebar = document.getElementById("sidebar");
@@ -7,17 +7,8 @@ document.addEventListener("DOMContentLoaded", () => {
         btnToggle.addEventListener("click", () => sidebar.classList.toggle("open"));
     }
 
-    let bodegasLista = [
-        { IdBodega: 1, Nombre: "Bodega Central Duitama", Direccion: "Duitama", Responsable: "Coordinador Central", coords: [5.8267, -73.0333] },
-        { IdBodega: 2, Nombre: "Bodega Norte Tunja", Direccion: "Tunja", Responsable: "Coordinador Norte", coords: [5.5353, -73.3678] },
-        { IdBodega: 3, Nombre: "Centro Acopio Sogamoso", Direccion: "Sogamoso", Responsable: "Coordinador Oriente", coords: [5.7144, -72.9339] }
-    ];
-
-    let movimientos = [
-        { tipo: "CARGUE", producto: "Cajas Archivo Empresarial", bodega: "Bodega Central Duitama", cantidad: 120, vehiculo: "WPK-309", estado: "Completado" },
-        { tipo: "DESCARGUE", producto: "Insumos Contables Serie A", bodega: "Bodega Norte Tunja", cantidad: 45, vehiculo: "JTR-814", estado: "En ruta" }
-    ];
-
+    let bodegasLista = [];
+    let movimientos = [];
     let inventario = [];
 
     const ciudadesCoords = {
@@ -37,6 +28,12 @@ document.addEventListener("DOMContentLoaded", () => {
         return [5.75 + (index * 0.04), -73.08 - (index * 0.04)];
     }
 
+    function escaparHTML(valor) {
+        const elemento = document.createElement("span");
+        elemento.textContent = valor ?? "";
+        return elemento.innerHTML;
+    }
+
     const map = L.map("mapaBodegas").setView([5.69, -73.12], 10);
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -45,16 +42,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }).addTo(map);
 
     const marcadores = [];
-    let rutaActiva = L.polyline([
-        [5.8267, -73.0333],
-        [5.6750, -73.1900],
-        [5.5353, -73.3678]
-    ], {
-        color: "#3b82f6",
-        weight: 4,
-        dashArray: "8, 8"
-    }).addTo(map);
-
     function renderMapa(filtro = "todos") {
         marcadores.forEach(m => map.removeLayer(m));
         marcadores.length = 0;
@@ -74,30 +61,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 }).addTo(map);
 
                 marker.bindPopup(`
-                    <strong>${b.Nombre}</strong><br>
-                    <small>${b.Direccion || "Sede registrada"}</small><br>
-                    <span style="color:#2563eb;font-weight:600;">Resp: ${b.Responsable || "Asignado"}</span>
+                    <strong>${escaparHTML(b.Nombre)}</strong><br>
+                    <small>${escaparHTML(b.Direccion || "Sede registrada")}</small><br>
+                    <span style="color:#2563eb;font-weight:600;">Resp: ${escaparHTML(b.Responsable || "Sin asignar")}</span>
                 `);
                 marcadores.push(marker);
             });
         }
-
-        if (filtro === "todos" || filtro === "ruta") {
-            const unidadCoord = [5.6750, -73.1900];
-            puntos.push(unidadCoord);
-            const markerRuta = L.circleMarker(unidadCoord, {
-                radius: 8,
-                fillColor: "#10b981",
-                color: "#ffffff",
-                weight: 2.5,
-                fillOpacity: 0.95
-            }).addTo(map);
-
-            markerRuta.bindPopup(`<strong>Unidad en Ruta · JTR-814</strong><br><small>Corredor Duitama → Tunja</small>`);
-            marcadores.push(markerRuta);
-        }
-
-        rutaActiva.setStyle({ opacity: filtro === "bodega" ? 0.15 : 0.85 });
+        if (puntos.length) map.fitBounds(puntos, { padding: [30, 30], maxZoom: 12 });
     }
 
     renderMapa();
@@ -106,22 +77,23 @@ document.addEventListener("DOMContentLoaded", () => {
         map.setView([5.69, -73.12], 10);
     });
 
-    document.querySelectorAll(".btn-chip").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll(".btn-chip").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            renderMapa(btn.dataset.filter);
-        });
-    });
-
     function actualizarSelectsBodegas() {
         const selOrigen = document.getElementById("bodegaOrigen");
         const selDestino = document.getElementById("bodegaDestino");
         if (!selOrigen || !selDestino) return;
 
-        const opciones = bodegasLista.map(b => `<option value="${b.IdBodega}">${b.Nombre}</option>`).join("");
-        selOrigen.innerHTML = opciones;
-        selDestino.innerHTML = opciones;
+        const crearOpcion = (bodega) => {
+            const opcion = document.createElement("option");
+            opcion.value = bodega.IdBodega;
+            opcion.textContent = bodega.Nombre;
+            return opcion;
+        };
+        selOrigen.replaceChildren(...bodegasLista.map(crearOpcion));
+        selDestino.replaceChildren(...bodegasLista.map(crearOpcion));
+        if (!bodegasLista.length) {
+            selOrigen.add(new Option("No hay bodegas activas", ""));
+            selDestino.add(new Option("No hay bodegas activas", ""));
+        }
         if (bodegasLista.length > 1) selDestino.selectedIndex = 1;
     }
 
@@ -133,7 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     tipoMovSelect?.addEventListener("change", () => {
         const esTraslado = tipoMovSelect.value === "TRASLADO";
-        grupoDestino.classList.toggle("d-none", !esTraslado);
+        grupoDestino?.classList.toggle("d-none", !esTraslado);
         labelOrigen.textContent = esTraslado ? "Bodega Origen" : "Bodega";
     });
 
@@ -169,11 +141,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 return `
                     <tr>
                         <td><span class="badge-tipo ${clase}">${item.tipo}</span></td>
-                        <td class="fw-semibold">${item.producto}</td>
-                        <td>${item.bodega}</td>
+                        <td class="fw-semibold">${escaparHTML(item.producto)}</td>
+                        <td>${escaparHTML(item.bodega)}</td>
                         <td class="fw-bold">${item.cantidad}</td>
-                        <td>${item.vehiculo || "—"}</td>
-                        <td><span class="text-muted small">${item.estado || "Registrado"}</span></td>
+                        <td>${escaparHTML(item.vehiculo || "—")}</td>
+                        <td><span class="text-muted small">${escaparHTML(item.estado || "Registrado")}</span></td>
                     </tr>
                 `;
             }).join("")
@@ -190,9 +162,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 const bajo = Number(item.cantidad) <= Number(item.CantidadMinima || 0);
                 return `
                     <tr>
-                        <td class="text-muted small">${item.Codigo || "—"}</td>
-                        <td class="fw-semibold">${item.producto}</td>
-                        <td>${item.bodega}</td>
+                        <td class="text-muted small">${escaparHTML(item.Codigo || "—")}</td>
+                        <td class="fw-semibold">${escaparHTML(item.producto)}</td>
+                        <td>${escaparHTML(item.bodega)}</td>
                         <td class="fw-bold">${item.cantidad}</td>
                         <td>${item.CantidadMinima ?? 0}</td>
                         <td><span class="badge ${bajo ? "bg-danger-subtle text-danger" : "bg-success-subtle text-success"}">${bajo ? "Stock bajo" : "Óptimo"}</span></td>
@@ -208,23 +180,30 @@ document.addEventListener("DOMContentLoaded", () => {
     async function cargarDatosServidor() {
         try {
             const res = await fetch(`${API_URL}?accion=listar`);
-            if (!res.ok) return;
+            if (!res.ok) throw new Error("No se pudieron cargar los datos de bodegas");
             const data = await res.json();
-            if (!data.ok) return;
+            if (!data.ok) throw new Error(data.error || "No se pudieron cargar los datos de bodegas");
 
-            if (Array.isArray(data.bodegas) && data.bodegas.length > 0) {
-                bodegasLista = data.bodegas;
-                actualizarSelectsBodegas();
-                renderMapa();
+            bodegasLista = Array.isArray(data.bodegas) ? data.bodegas : [];
+            movimientos = Array.isArray(data.movimientos) ? data.movimientos : [];
+            inventario = Array.isArray(data.inventario) ? data.inventario : [];
+            actualizarSelectsBodegas();
+            renderMapa();
+            const datalist = document.getElementById("listaProductosSugeridos");
+            if (datalist) {
+                datalist.replaceChildren(...inventario.flatMap(item => {
+                    const opcion = document.createElement("option");
+                    opcion.value = item.producto;
+                    const opcionCodigo = document.createElement("option");
+                    opcionCodigo.value = item.Codigo;
+                    return [opcion, opcionCodigo];
+                }));
             }
-            if (Array.isArray(data.movimientos)) movimientos = data.movimientos;
-            if (Array.isArray(data.inventario)) {
-                inventario = data.inventario;
-                const datalist = document.getElementById("listaProductosSugeridos");
-                if (datalist) {
-                    const nombres = [...new Set(inventario.map(i => i.producto))];
-                    datalist.innerHTML = nombres.map(n => `<option value="${n}">`).join("");
-                }
+            const selectorResponsable = document.querySelector('#formNuevaBodega [name="responsable"]');
+            if (selectorResponsable && selectorResponsable.tagName === "SELECT") {
+                const empleados = Array.isArray(data.empleados) ? data.empleados : [];
+                selectorResponsable.replaceChildren(new Option("Sin responsable", ""));
+                empleados.forEach(empleado => selectorResponsable.add(new Option(empleado.Nombre, empleado.IdEmpleado)));
             }
             if (data.kpis) {
                 document.getElementById("kpiBodegas").textContent = data.kpis.bodegas ?? bodegasLista.length;
@@ -234,11 +213,13 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             renderTablas(buscarInput?.value || "");
         } catch (err) {
-            document.getElementById("kpiBodegas").textContent = bodegasLista.length;
+            const estado = document.getElementById("estadoMovimiento");
+            if (estado) estado.textContent = err.message;
+            throw err;
         }
     }
 
-    cargarDatosServidor();
+    cargarDatosServidor().catch(() => {});
 
     const formMov = document.getElementById("formMovimientoBodega");
     const estadoMov = document.getElementById("estadoMovimiento");
@@ -261,7 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 estadoMov.innerHTML = `<span class="text-danger fw-semibold">${json.error || "No se pudo registrar."}</span>`;
             }
         } catch (err) {
-            estadoMov.innerHTML = `<span class="text-danger fw-semibold">Error de conexión con bodegas.php</span>`;
+            estadoMov.innerHTML = `<span class="text-danger fw-semibold">${escaparHTML(err.message || "Error de conexión con bodegas")}</span>`;
         }
     });
 
@@ -282,7 +263,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 alert(json.error || "No se pudo crear la bodega");
             }
         } catch (err) {
-            alert("Error de conexión al crear la bodega");
+            alert(err.message || "Error de conexión al crear la bodega");
         }
     });
 });

@@ -2,300 +2,284 @@
 session_start();
 header('Content-Type: application/json; charset=utf-8');
 
-require_once __DIR__ . '/Conexion.php';
+require_once __DIR__ . '/../Config/Conexion.php';
 
-$db = 'wipacer';
-
-try {
-    $conexionObj = new Conexion();
-    $pdo = $conexionObj->conectar();
-} catch (Throwable $e) {
-    http_response_code(500);
-    echo json_encode(['ok' => false, 'error' => 'Error de conexión a la base de datos']);
+function responderBodegas($estado, array $datos)
+{
+    http_response_code($estado);
+    echo json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
 
-$idEmpresa = (int) ($_SESSION['IdEmpresa'] ?? $_GET['id_empresa'] ?? $_POST['id_empresa'] ?? 1);
-$idUsuario = isset($_SESSION['IdUsuario']) ? (int) $_SESSION['IdUsuario'] : null;
-
-$metodo = $_SERVER['REQUEST_METHOD'];
+$metodo = $_SERVER['REQUEST_METHOD'] ?? '';
 $accion = $_GET['accion'] ?? $_POST['accion'] ?? '';
 
-$stmtTabla = $pdo->prepare("
-    SELECT COUNT(*)
-    FROM information_schema.tables
-    WHERE table_schema = :db AND table_name = 'movimientobodega'
-");
-$stmtTabla->execute([':db' => $db]);
-$tieneHistorialMov = ((int) $stmtTabla->fetchColumn()) > 0;
+try {
+    $pdo = (new Conexion())->conectar();
 
-if ($metodo === 'GET' && $accion === 'listar') {
-    try {
-        $stmtBodegas = $pdo->prepare("
-            SELECT IdBodega, Nombre, Direccion, Responsable, Estado
-            FROM bodega
-            WHERE IdEmpresa = :empresa AND Estado = 'Activo'
-            ORDER BY Nombre ASC
-        ");
-        $stmtBodegas->execute([':empresa' => $idEmpresa]);
-        $bodegas = $stmtBodegas->fetchAll();
+    if ($metodo === 'GET' && $accion === 'listar') {
+        $bodegas = $pdo->query("
+            SELECT
+                b.id_bodega AS IdBodega,
+                b.nombre_bodega AS Nombre,
+                b.ubicacion AS Direccion,
+                COALESCE(CONCAT(e.nombres, ' ', e.apellidos), '') AS Responsable,
+                b.estado AS Estado
+            FROM bodegas b
+            LEFT JOIN empleados e ON e.id_empleado = b.id_responsable
+            WHERE b.estado = 'Activa'
+            ORDER BY b.nombre_bodega
+        ")->fetchAll();
 
-        $stmtInv = $pdo->prepare("
-            SELECT 
-                i.IdInventario,
-                i.IdProducto,
-                i.IdBodega,
-                p.Codigo,
-                p.Nombre AS producto,
-                b.Nombre AS bodega,
-                i.CantidadDisponible AS cantidad,
-                i.CantidadMinima,
-                i.FechaActualizacion
-            FROM inventario i
-            INNER JOIN producto p ON i.IdProducto = p.IdProducto
-            INNER JOIN bodega b ON i.IdBodega = b.IdBodega
-            WHERE p.IdEmpresa = :empresa AND b.IdEmpresa = :empresa
-            ORDER BY i.FechaActualizacion DESC
+        $empleados = $pdo->query("
+            SELECT
+                id_empleado AS IdEmpleado,
+                CONCAT(nombres, ' ', apellidos) AS Nombre
+            FROM empleados
+            WHERE estado = 'Activo'
+            ORDER BY nombres, apellidos
+        ")->fetchAll();
+
+        $inventario = $pdo->query("
+            SELECT
+                p.id_producto AS IdProducto,
+                p.codigo_sku AS Codigo,
+                p.nombre_producto AS producto,
+                b.nombre_bodega AS bodega,
+                p.stock_actual AS cantidad,
+                p.stock_minimo AS CantidadMinima,
+                p.id_bodega AS IdBodega
+            FROM productos p
+            INNER JOIN bodegas b ON b.id_bodega = p.id_bodega
+            ORDER BY p.nombre_producto
+        ")->fetchAll();
+
+        $movimientos = $pdo->query("
+            SELECT
+                m.id_movimiento AS IdMovimiento,
+                m.tipo,
+                p.nombre_producto AS producto,
+                b.nombre_bodega AS bodega,
+                bd.nombre_bodega AS bodega_destino,
+                m.cantidad,
+                COALESCE(m.vehiculo_guia, 'N/A') AS vehiculo,
+                m.estado,
+                m.fecha_movimiento AS FechaMovimiento
+            FROM movimientos_bodega m
+            INNER JOIN productos p ON p.id_producto = m.id_producto
+            INNER JOIN bodegas b ON b.id_bodega = m.id_bodega
+            LEFT JOIN bodegas bd ON bd.id_bodega = m.id_bodega_destino
+            ORDER BY m.id_movimiento DESC
             LIMIT 50
-        ");
-        $stmtInv->execute([':empresa' => $idEmpresa]);
-        $inventario = $stmtInv->fetchAll();
+        ")->fetchAll();
 
-        $movimientos = [];
-        if ($tieneHistorialMov) {
-            $stmtMov = $pdo->prepare("
-                SELECT 
-                    m.IdMovimiento,
-                    m.TipoMovimiento AS tipo,
-                    p.Nombre AS producto,
-                    b.Nombre AS bodega,
-                    m.Cantidad AS cantidad,
-                    COALESCE(m.VehiculoGuia, 'N/A') AS vehiculo,
-                    m.Estado,
-                    m.FechaMovimiento
-                FROM movimientobodega m
-                INNER JOIN producto p ON m.IdProducto = p.IdProducto
-                INNER JOIN bodega b ON m.IdBodega = b.IdBodega
-                WHERE m.IdEmpresa = :empresa
-                ORDER BY m.IdMovimiento DESC
-                LIMIT 50
-            ");
-            $stmtMov->execute([':empresa' => $idEmpresa]);
-            $movimientos = $stmtMov->fetchAll();
-        } else {
-            foreach ($inventario as $fila) {
-                $movimientos[] = [
-                    'tipo'     => 'STOCK',
-                    'producto' => $fila['producto'],
-                    'bodega'   => $fila['bodega'],
-                    'cantidad' => (int) $fila['cantidad'],
-                    'vehiculo' => $fila['Codigo'],
-                    'estado'   => 'En inventario'
-                ];
-            }
-        }
+        $stockTotal = (int) $pdo->query("
+            SELECT COALESCE(SUM(stock_actual), 0) FROM productos
+        ")->fetchColumn();
+        $carguesHoy = (int) $pdo->query("
+            SELECT COUNT(*) FROM movimientos_bodega
+            WHERE tipo = 'CARGUE' AND DATE(fecha_movimiento) = CURDATE()
+        ")->fetchColumn();
+        $descarguesHoy = (int) $pdo->query("
+            SELECT COUNT(*) FROM movimientos_bodega
+            WHERE tipo IN ('DESCARGUE', 'TRASLADO') AND DATE(fecha_movimiento) = CURDATE()
+        ")->fetchColumn();
 
-        $stmtStock = $pdo->prepare("
-            SELECT COALESCE(SUM(i.CantidadDisponible), 0)
-            FROM inventario i
-            INNER JOIN producto p ON i.IdProducto = p.IdProducto
-            WHERE p.IdEmpresa = :empresa
-        ");
-        $stmtStock->execute([':empresa' => $idEmpresa]);
-        $stockTotal = (int) $stmtStock->fetchColumn();
-
-        $carguesHoy = 0;
-        $descarguesHoy = 0;
-        if ($tieneHistorialMov) {
-            $stmtCar = $pdo->prepare("
-                SELECT COUNT(*) FROM movimientobodega
-                WHERE IdEmpresa = :empresa AND TipoMovimiento = 'CARGUE' AND DATE(FechaMovimiento) = CURDATE()
-            ");
-            $stmtCar->execute([':empresa' => $idEmpresa]);
-            $carguesHoy = (int) $stmtCar->fetchColumn();
-
-            $stmtDes = $pdo->prepare("
-                SELECT COUNT(*) FROM movimientobodega
-                WHERE IdEmpresa = :empresa AND TipoMovimiento = 'DESCARGUE' AND DATE(FechaMovimiento) = CURDATE()
-            ");
-            $stmtDes->execute([':empresa' => $idEmpresa]);
-            $descarguesHoy = (int) $stmtDes->fetchColumn();
-        }
-
-        echo json_encode([
+        responderBodegas(200, [
             'ok' => true,
             'bodegas' => $bodegas,
+            'empleados' => $empleados,
             'inventario' => $inventario,
             'movimientos' => $movimientos,
             'kpis' => [
-                'bodegas'    => count($bodegas),
-                'stock'      => $stockTotal,
-                'cargues'    => $carguesHoy,
+                'bodegas' => count($bodegas),
+                'stock' => $stockTotal,
+                'cargues' => $carguesHoy,
                 'descargues' => $descarguesHoy
             ]
         ]);
-    } catch (PDOException $e) {
-        http_response_code(500);
-        echo json_encode(['ok' => false, 'error' => 'Error al consultar datos de bodega']);
-    }
-    exit;
-}
-
-if ($metodo === 'POST' && $accion === 'registrar_movimiento') {
-    $tipo       = strtoupper(trim($_POST['tipo_movimiento'] ?? ''));
-    $idBodega   = (int) ($_POST['bodega_id'] ?? 0);
-    $nombreProd = trim($_POST['producto'] ?? '');
-    $cantidad   = (int) ($_POST['cantidad'] ?? 0);
-    $vehiculo   = trim($_POST['vehiculo'] ?? '');
-
-    $tiposValidos = ['CARGUE', 'DESCARGUE', 'TRASLADO'];
-
-    if (!in_array($tipo, $tiposValidos, true) || $idBodega <= 0 || $nombreProd === '' || $cantidad <= 0) {
-        http_response_code(400);
-        echo json_encode(['ok' => false, 'error' => 'Verifica el tipo, bodega, producto y cantidad']);
-        exit;
     }
 
-    try {
-        $pdo->beginTransaction();
+    if ($metodo !== 'POST') {
+        responderBodegas(405, ['ok' => false, 'error' => 'Método HTTP no permitido']);
+    }
 
-        $stmtBod = $pdo->prepare("SELECT IdBodega FROM bodega WHERE IdBodega = :bodega AND IdEmpresa = :empresa LIMIT 1");
-        $stmtBod->execute([':bodega' => $idBodega, ':empresa' => $idEmpresa]);
-        if (!$stmtBod->fetch()) {
-            throw new RuntimeException('La bodega seleccionada no existe para esta empresa');
+    if ($accion === 'crear_bodega') {
+        $nombre = trim((string) ($_POST['nombre'] ?? ''));
+        $direccion = trim((string) ($_POST['direccion'] ?? ''));
+        $responsable = $_POST['responsable'] ?? '';
+        $idResponsable = $responsable === '' ? null : filter_var($responsable, FILTER_VALIDATE_INT);
+
+        $longitud = function ($valor) {
+            return function_exists('mb_strlen') ? mb_strlen($valor, 'UTF-8') : strlen($valor);
+        };
+        if ($nombre === '' || $longitud($nombre) > 100 || $direccion === '' || $longitud($direccion) > 150 ||
+            ($responsable !== '' && ($idResponsable === false || $idResponsable <= 0))) {
+            responderBodegas(400, ['ok' => false, 'error' => 'Revisa el nombre, ubicación y responsable de la bodega']);
         }
 
-        $stmtProd = $pdo->prepare("
-            SELECT IdProducto
-            FROM producto
-            WHERE IdEmpresa = :empresa AND (LOWER(Nombre) = LOWER(:nombre) OR LOWER(Codigo) = LOWER(:nombre))
-            LIMIT 1
-        ");
-        $stmtProd->execute([':empresa' => $idEmpresa, ':nombre' => $nombreProd]);
-        $prod = $stmtProd->fetch();
-
-        if (!$prod) {
-            $stmtCat = $pdo->prepare("SELECT IdCategoria FROM categoria WHERE IdEmpresa = :empresa ORDER BY IdCategoria ASC LIMIT 1");
-            $stmtCat->execute([':empresa' => $idEmpresa]);
-            $idCategoria = (int) $stmtCat->fetchColumn();
-
-            if ($idCategoria <= 0) {
-                $stmtInsCat = $pdo->prepare("INSERT INTO categoria (IdEmpresa, Nombre, Descripcion, Estado) VALUES (:empresa, 'General', 'Categoría general', 'Activo')");
-                $stmtInsCat->execute([':empresa' => $idEmpresa]);
-                $idCategoria = (int) $pdo->lastInsertId();
+        if ($idResponsable !== null) {
+            $consultaResponsable = $pdo->prepare("
+                SELECT id_empleado FROM empleados
+                WHERE id_empleado = :id AND estado = 'Activo'
+            ");
+            $consultaResponsable->execute([':id' => $idResponsable]);
+            if (!$consultaResponsable->fetchColumn()) {
+                responderBodegas(400, ['ok' => false, 'error' => 'Selecciona un empleado activo']);
             }
-
-            $codigoGenerado = 'PRD-' . strtoupper(substr(uniqid(), -6));
-            $stmtInsProd = $pdo->prepare("
-                INSERT INTO producto (IdEmpresa, IdCategoria, Codigo, Nombre, PrecioCompra, PrecioVenta, StockMinimo, Estado)
-                VALUES (:empresa, :categoria, :codigo, :nombre, 0.00, 0.00, 0, 'Activo')
-            ");
-            $stmtInsProd->execute([
-                ':empresa'   => $idEmpresa,
-                ':categoria' => $idCategoria,
-                ':codigo'    => $codigoGenerado,
-                ':nombre'    => $nombreProd
-            ]);
-            $idProducto = (int) $pdo->lastInsertId();
-        } else {
-            $idProducto = (int) $prod['IdProducto'];
         }
 
-        $delta = ($tipo === 'CARGUE') ? $cantidad : -$cantidad;
-
-        $stmtInvCheck = $pdo->prepare("
-            SELECT IdInventario, CantidadDisponible
-            FROM inventario
-            WHERE IdProducto = :producto AND IdBodega = :bodega
-            LIMIT 1
+        $crear = $pdo->prepare("
+            INSERT INTO bodegas (nombre_bodega, ubicacion, id_responsable, estado)
+            VALUES (:nombre, :ubicacion, :responsable, 'Activa')
         ");
-        $stmtInvCheck->execute([':producto' => $idProducto, ':bodega' => $idBodega]);
-        $invRow = $stmtInvCheck->fetch();
-
-        if ($invRow) {
-            $nuevoStock = max(0, (int) $invRow['CantidadDisponible'] + $delta);
-            $stmtInvUpd = $pdo->prepare("
-                UPDATE inventario
-                SET CantidadDisponible = :cantidad
-                WHERE IdInventario = :id
-            ");
-            $stmtInvUpd->execute([
-                ':cantidad' => $nuevoStock,
-                ':id'       => (int) $invRow['IdInventario']
-            ]);
-        } else {
-            $stockInicial = max(0, $delta);
-            $stmtInvIns = $pdo->prepare("
-                INSERT INTO inventario (IdProducto, IdBodega, CantidadDisponible, CantidadMinima, CantidadMaxima)
-                VALUES (:producto, :bodega, :cantidad, 0, 0)
-            ");
-            $stmtInvIns->execute([
-                ':producto' => $idProducto,
-                ':bodega'   => $idBodega,
-                ':cantidad' => $stockInicial
-            ]);
-        }
-
-        $estado = ($tipo === 'DESCARGUE' || $tipo === 'TRASLADO') ? 'En ruta' : 'Completado';
-        if ($tieneHistorialMov) {
-            $stmtMovIns = $pdo->prepare("
-                INSERT INTO movimientobodega (IdEmpresa, IdBodega, IdProducto, IdUsuario, TipoMovimiento, Cantidad, VehiculoGuia, Estado)
-                VALUES (:empresa, :bodega, :producto, :usuario, :tipo, :cantidad, :vehiculo, :estado)
-            ");
-            $stmtMovIns->execute([
-                ':empresa'  => $idEmpresa,
-                ':bodega'   => $idBodega,
-                ':producto' => $idProducto,
-                ':usuario'  => $idUsuario,
-                ':tipo'     => $tipo,
-                ':cantidad' => $cantidad,
-                ':vehiculo' => $vehiculo !== '' ? $vehiculo : 'N/A',
-                ':estado'   => $estado
-            ]);
-        }
-
-        $pdo->commit();
-        echo json_encode(['ok' => true, 'mensaje' => 'Movimiento e inventario actualizados en wipacer']);
-    } catch (Throwable $e) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        http_response_code(400);
-        echo json_encode(['ok' => false, 'error' => $e->getMessage()]);
-    }
-    exit;
-}
-
-if ($metodo === 'POST' && $accion === 'crear_bodega') {
-    $nombre      = trim($_POST['nombre'] ?? '');
-    $direccion   = trim($_POST['direccion'] ?? '');
-    $responsable = trim($_POST['responsable'] ?? '');
-
-    if ($nombre === '') {
-        http_response_code(400);
-        echo json_encode(['ok' => false, 'error' => 'El nombre de la bodega es obligatorio']);
-        exit;
-    }
-
-    try {
-        $stmt = $pdo->prepare("
-            INSERT INTO bodega (IdEmpresa, Nombre, Direccion, Responsable, Estado)
-            VALUES (:empresa, :nombre, :direccion, :responsable, 'Activo')
-        ");
-        $stmt->execute([
-            ':empresa'     => $idEmpresa,
-            ':nombre'      => $nombre,
-            ':direccion'   => $direccion !== '' ? $direccion : null,
-            ':responsable' => $responsable !== '' ? $responsable : null
+        $crear->execute([
+            ':nombre' => $nombre,
+            ':ubicacion' => $direccion,
+            ':responsable' => $idResponsable
         ]);
 
-        echo json_encode(['ok' => true, 'mensaje' => 'Bodega creada correctamente']);
-    } catch (PDOException $e) {
-        http_response_code(500);
-        echo json_encode(['ok' => false, 'error' => 'Error al guardar la bodega en MySQL']);
+        responderBodegas(201, ['ok' => true, 'mensaje' => 'Bodega creada correctamente']);
     }
-    exit;
-}
 
-http_response_code(400);
-echo json_encode(['ok' => false, 'error' => 'Acción no válida']);
+    if ($accion === 'registrar_movimiento') {
+        $tipo = strtoupper(trim((string) ($_POST['tipo_movimiento'] ?? '')));
+        $idBodega = filter_var($_POST['bodega_id'] ?? null, FILTER_VALIDATE_INT);
+        $productoTexto = trim((string) ($_POST['producto'] ?? ''));
+        $cantidad = filter_var($_POST['cantidad'] ?? null, FILTER_VALIDATE_INT);
+        $idBodegaDestino = filter_var($_POST['bodega_destino_id'] ?? null, FILTER_VALIDATE_INT);
+        $vehiculo = trim((string) ($_POST['vehiculo'] ?? ''));
+
+        if (!in_array($tipo, ['CARGUE', 'DESCARGUE', 'TRASLADO'], true) ||
+            $idBodega === false || $idBodega <= 0 || $productoTexto === '' ||
+            $cantidad === false || $cantidad <= 0 || $cantidad > 2147483647 ||
+            strlen($vehiculo) > 100 ||
+            ($tipo === 'TRASLADO' && ($idBodegaDestino === false || $idBodegaDestino <= 0 || $idBodegaDestino === $idBodega))) {
+            responderBodegas(400, ['ok' => false, 'error' => 'Verifica el tipo, bodegas, producto y cantidad']);
+        }
+
+        $pdo->beginTransaction();
+        $consultaBodega = $pdo->prepare("
+            SELECT id_bodega FROM bodegas WHERE id_bodega = :id AND estado = 'Activa'
+        ");
+        $consultaBodega->execute([':id' => $idBodega]);
+        if (!$consultaBodega->fetchColumn()) {
+            throw new InvalidArgumentException('La bodega seleccionada no está activa');
+        }
+
+        if ($tipo === 'TRASLADO') {
+            $consultaBodega->execute([':id' => $idBodegaDestino]);
+            if (!$consultaBodega->fetchColumn()) {
+                throw new InvalidArgumentException('La bodega de destino no está activa');
+            }
+        }
+
+        $consultaProducto = $pdo->prepare("
+            SELECT id_producto, id_bodega, stock_actual, estado
+            FROM productos
+            WHERE codigo_sku = :codigo OR nombre_producto = :nombre
+            ORDER BY (codigo_sku = :codigo_orden) DESC
+            LIMIT 1
+            FOR UPDATE
+        ");
+        $consultaProducto->execute([
+            ':codigo' => $productoTexto,
+            ':nombre' => $productoTexto,
+            ':codigo_orden' => $productoTexto
+        ]);
+        $producto = $consultaProducto->fetch();
+        if (!$producto) {
+            throw new InvalidArgumentException('No se encontró el producto; créalo primero desde Inventario');
+        }
+        if ((int) $producto['id_bodega'] !== $idBodega) {
+            throw new InvalidArgumentException('El producto no pertenece a la bodega seleccionada');
+        }
+        if ($producto['estado'] === 'Descontinuado') {
+            throw new InvalidArgumentException('No se pueden mover productos descontinuados');
+        }
+
+        $stock = (int) $producto['stock_actual'];
+        $idProducto = (int) $producto['id_producto'];
+        $idBodegaDestinoGuardar = null;
+
+        if ($tipo === 'CARGUE') {
+            if ($stock + $cantidad > 2147483647) {
+                throw new InvalidArgumentException('La cantidad supera el stock máximo permitido');
+            }
+            $stock += $cantidad;
+        } elseif ($tipo === 'DESCARGUE') {
+            if ($cantidad > $stock) {
+                throw new InvalidArgumentException('La salida supera las existencias disponibles');
+            }
+            $stock -= $cantidad;
+        } else {
+            if ($cantidad !== $stock) {
+                throw new InvalidArgumentException('Este producto solo puede trasladarse completo porque está asignado a una sola bodega');
+            }
+            $idBodegaDestinoGuardar = $idBodegaDestino;
+        }
+
+        if ($tipo !== 'TRASLADO') {
+            $estadoProducto = $stock > 0 ? 'Disponible' : 'Agotado';
+            $actualizarProducto = $pdo->prepare("
+                UPDATE productos SET stock_actual = :stock, estado = :estado
+                WHERE id_producto = :id
+            ");
+            $actualizarProducto->execute([
+                ':stock' => $stock,
+                ':estado' => $estadoProducto,
+                ':id' => $idProducto
+            ]);
+        } else {
+            $actualizarProducto = $pdo->prepare("
+                UPDATE productos SET id_bodega = :bodega
+                WHERE id_producto = :id
+            ");
+            $actualizarProducto->execute([
+                ':bodega' => $idBodegaDestino,
+                ':id' => $idProducto
+            ]);
+        }
+
+        $registrarMovimiento = $pdo->prepare("
+            INSERT INTO movimientos_bodega (
+                id_producto, id_bodega, id_bodega_destino, id_usuario,
+                tipo, cantidad, vehiculo_guia, estado
+            ) VALUES (
+                :producto, :bodega, :destino, :usuario,
+                :tipo, :cantidad, :vehiculo, 'Completado'
+            )
+        ");
+        $registrarMovimiento->execute([
+            ':producto' => $idProducto,
+            ':bodega' => $idBodega,
+            ':destino' => $idBodegaDestinoGuardar,
+            ':usuario' => $_SESSION['IdUsuario'] ?? null,
+            ':tipo' => $tipo,
+            ':cantidad' => $cantidad,
+            ':vehiculo' => $vehiculo !== '' ? $vehiculo : null
+        ]);
+        $pdo->commit();
+
+        responderBodegas(200, ['ok' => true, 'mensaje' => 'Movimiento registrado e inventario actualizado']);
+    }
+
+    responderBodegas(400, ['ok' => false, 'error' => 'Acción no válida']);
+} catch (InvalidArgumentException $error) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    responderBodegas(400, ['ok' => false, 'error' => $error->getMessage()]);
+} catch (PDOException $error) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log($error->getMessage());
+    responderBodegas(500, ['ok' => false, 'error' => 'No se pudo guardar la información de bodegas']);
+} catch (Throwable $error) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log($error->getMessage());
+    responderBodegas(500, ['ok' => false, 'error' => 'No se pudo procesar la solicitud']);
+}

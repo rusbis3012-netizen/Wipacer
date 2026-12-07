@@ -65,7 +65,7 @@
                 <span class="app-account-name">Administrador<small><span class="dot-pulse"></span> Telemetría
                         activa</small></span>
             </div>
-            <a href="Login.html" class="app-logout">Cerrar sesión</a>
+            <a href="../Modelos/CerrarSesion.php" class="app-logout">Cerrar sesión</a>
         </div>
     </aside>
 
@@ -87,7 +87,7 @@
                     <span class="module-heading-icon" aria-hidden="true"><i class="bi bi-geo-alt-fill"></i></span>
                     <div>
                         <h1>Centro de Control de Bodegas</h1>
-                        <p>Monitoreo de stock, rutas y operaciones en tiempo real.</p>
+                        <p>Monitoreo de existencias y operaciones registradas en las bodegas.</p>
                     </div>
                 </div>
                 <div class="app-page-actions">
@@ -167,12 +167,7 @@
                             class="panel-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <div>
                                 <h2 class="panel-title mb-0">Mapa de Seguimiento Logístico</h2>
-                                <small class="text-muted">Ubicación de sedes activas y corredores de transporte</small>
-                            </div>
-                            <div class="d-flex gap-2">
-                                <button type="button" class="btn-chip active" data-filter="todos">Todos</button>
-                                <button type="button" class="btn-chip" data-filter="bodega">Bodegas</button>
-                                <button type="button" class="btn-chip" data-filter="ruta">En Ruta</button>
+                                <small class="text-muted">Ubicación de bodegas activas</small>
                             </div>
                         </div>
 
@@ -181,8 +176,6 @@
                         <div class="map-legend mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                             <div class="d-flex gap-3 small text-muted">
                                 <span><i class="legend-dot dot-bodega"></i> Bodega Física</span>
-                                <span><i class="legend-dot dot-ruta"></i> Unidad en Tránsito</span>
-                                <span><i class="legend-line"></i> Corredor Logístico</span>
                             </div>
                             <button type="button" id="btnCentrarMapa" class="btn btn-sm btn-light border">
                                 Centrar vista
@@ -329,8 +322,9 @@
                         </div>
                         <div class="mb-2">
                             <label class="form-label small fw-semibold">Responsable encargado</label>
-                            <input type="text" name="responsable" class="form-control dash-input"
-                                placeholder="Nombre del coordinador">
+                            <select name="responsable" class="form-select dash-input">
+                                <option value="">Sin responsable</option>
+                            </select>
                         </div>
                     </div>
                     <div class="modal-footer border-top-0 pt-0">

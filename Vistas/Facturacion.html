@@ -44,7 +44,7 @@
                 <span class="app-avatar">AD</span>
                 <span class="app-account-name">Administrador<small id="nombreUsuario">Sucursal Norte</small></span>
             </div>
-            <a class="app-logout" href="Login.html">Cerrar sesión</a>
+            <a class="app-logout" href="../Modelos/CerrarSesion.php">Cerrar sesión</a>
         </div>
     </aside>
     <div class="app-main">
@@ -64,12 +64,13 @@
                     <div class="module-heading-copy">
                         <span class="module-heading-icon" aria-hidden="true"><i class="bi bi-receipt-cutoff"></i></span>
                         <div>
-                            <h1>Facturación electrónica</h1>
-                            <p>Prepara una factura, revisa sus conceptos y confirma el total a pagar.</p>
+                            <h1>Facturación de ventas</h1>
+                            <p>Genera facturas internas desde ventas registradas y consulta su estado.</p>
                         </div>
                     </div>
-                    <span class="app-live-badge">Borrador nuevo</span>
+                    <span class="app-live-badge">Conectado a Ventas</span>
                 </div>
+                <div id="estadoFacturacion" class="alert d-none" role="status" aria-live="polite"></div>
 
                 <div id="InfoClientes" class="row g-4">
                     <div class="col-md-12">
@@ -78,44 +79,37 @@
                             <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
                                 <i class="bi bi-person-lines-fill icono-principal"></i>
                                 <div>
-                                    <h4 class="text-primary">Información del cliente y Facturación</h4>
-                                    <span class="small text-muted">Complete los datos requeridos para la emisión de su
-                                        factura.</span>
+                                    <h4 class="text-primary">Venta para facturar</h4>
+                                    <span class="small text-muted">Selecciona una venta completada para generar su factura interna.</span>
                                 </div>
                             </div>
 
                             <div class="row g-4">
                                 <div class="col-md-6">
-                                    <label class="form-label">Cliente</label>
-                                    <select class="form-select">
-                                        <option value=""> Seleccionar o Buscar Cliente </option>
-                                        <option value="1">ACME Industrial S.A.S.</option>
-                                        <option value="2">Comercializadora Andina</option>
+                                    <label class="form-label" for="ventaFactura">Venta</label>
+                                    <select id="ventaFactura" class="form-select" required>
+                                        <option value="">Cargando ventas...</option>
                                     </select>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Forma de Pago</label>
-                                    <select class="form-select">
-                                        <option value="">Seleccionar Forma de Pago</option>
-                                        <option>Efectivo o Transferencia</option>
-                                        <option>Crédito - 30 días</option>
-                                    </select>
+                                    <label class="form-label" for="clienteFactura">Cliente</label>
+                                    <input id="clienteFactura" class="form-control" readonly placeholder="Se obtiene de la venta">
                                 </div>
 
                                 <div class="col-md-3">
-                                    <label class="form-label">Fecha de Emisión</label>
-                                    <input type="date" class="form-control" value="2026-10-28">
+                                    <label class="form-label" for="metodoPagoFactura">Forma de Pago</label>
+                                    <input id="metodoPagoFactura" class="form-control" readonly placeholder="Se obtiene de la venta">
                                 </div>
 
                                 <div class="col-md-3">
-                                    <label class="form-label">Fecha de Vencimiento</label>
-                                    <input type="date" class="form-control" value="2026-10-28">
+                                    <label class="form-label" for="fechaEmisionFactura">Fecha de venta</label>
+                                    <input id="fechaEmisionFactura" type="date" class="form-control" readonly>
                                 </div>
 
                                 <div class="col-md-3">
-                                    <label class="form-label">Orden de Compra</label>
-                                    <input type="text" class="form-control" required placeholder="ejemplo: OC-2026-99">
+                                    <label class="form-label" for="numeroVentaFactura">Número de venta</label>
+                                    <input id="numeroVentaFactura" class="form-control" readonly placeholder="Selecciona una venta">
                                 </div>
                             </div>
                         </div>
@@ -134,9 +128,7 @@
                                         <h4 class="text-primary m-0">DETALLE DE PRODUCTOS Y SERVICIOS</h4>
                                     </div>
                                 </div>
-                                <button class="btn btn-outline-primary btn-sm">
-                                    <i class="bi bi-plus-lg"></i> Agregar Producto
-                                </button>
+                                <span class="small text-muted">Los conceptos se cargan desde el detalle de la venta</span>
                             </div>
                             <div class="table-responsive">
                                 <table class="table table-bordered align-middle">
@@ -148,10 +140,10 @@
                                             <th>Cantidad</th>
                                             <th>Valor Unitario</th>
                                             <th>Subtotal</th>
-                                            <th>% Desc</th>
-                                            <th>IVA %</th>
+                                            <th>Descuento</th>
+                                            <th>Impuesto</th>
                                             <th>Total Item</th>
-                                            <th><i class="bi bi-trash"></i></th>
+                                            <th>—</th>
                                         </tr>
                                     </thead>
                                     <tbody id="tablaProductos">
@@ -189,16 +181,16 @@
                                 <strong id="gravableFactura">$0</strong>
                             </div>
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="text-muted">IVA (19%)</span>
+                                <span class="text-muted">Impuestos</span>
                                 <strong id="ivaFactura">$0</strong>
                             </div>
                             <div class="border-top pt-2 mb-2">
                                 <div class="d-flex justify-content-between align-items-center mb-1 small">
-                                    <span class="text-muted">Retenciones (ReteFuente 2.5%)</span>
+                                    <span class="text-muted">Retenciones (no aplicadas)</span>
                                     <strong id="reteFuenteFactura">$0</strong>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center small">
-                                    <span class="text-muted">Retenciones (ReteICA 1%)</span>
+                                    <span class="text-muted">Retenciones (no aplicadas)</span>
                                     <strong id="reteIcaFactura">$0</strong>
                                 </div>
                             </div>
@@ -213,13 +205,40 @@
                         </div>
                     </div>
                 </div>
+                <div class="row g-4 mt-1">
+                    <div class="col-12">
+                        <div class="card modulo-card shadow-sm p-4 bg-white">
+                            <h5 class="fw-bold text-uppercase pb-2 border-bottom mb-3">Ventas y facturas</h5>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Venta</th>
+                                            <th>Cliente</th>
+                                            <th>Fecha</th>
+                                            <th>Total</th>
+                                            <th>Factura</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tablaFacturas">
+                                        <tr><td colspan="6" class="text-center text-muted">Cargando ventas...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <button id="btnEmitirFactura" class="btn btn-primary" type="button" disabled>
+                        <i class="bi bi-receipt"></i> Crear factura interna
+                    </button>
+                </div>
             </div>
         </main>
     </div>
 
-    <script>
-
-    </script>
+    <script src="../Controladores/Facturacion.js"></script>
 </body>
 
 </html>

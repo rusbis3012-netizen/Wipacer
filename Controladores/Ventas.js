@@ -20,6 +20,12 @@ function formatoDinero(valor) {
     });
 }
 
+function escaparHTML(valor) {
+    const elemento = document.createElement("span");
+    elemento.textContent = valor ?? "";
+    return elemento.innerHTML;
+}
+
 function fechaCorta(fecha) {
     if (!fecha) return "";
     return new Date(fecha).toLocaleDateString("es-CO");
@@ -43,9 +49,9 @@ function mostrarVentas(ventas) {
         const fila = document.createElement("tr");
         fila.dataset.estado = venta.estado;
         fila.innerHTML = `
-            <td>${venta.numero_venta}</td>
-            <td>${venta.cliente || "Cliente eliminado"}</td>
-            <td>${fechaCorta(venta.fecha_venta)}</td>
+            <td>${escaparHTML(venta.numero_venta)}</td>
+            <td>${escaparHTML(venta.cliente || "Cliente eliminado")}</td>
+            <td>${escaparHTML(fechaCorta(venta.fecha_venta))}</td>
             <td>${formatoDinero(venta.total)}</td>
             <td><span class="estado ${claseEstado(venta.estado)}">${venta.estado}</span></td>
             <td><button type="button" class="btn btn-sm btn-outline-primary boton-ver" data-venta="${venta.id_venta}">Ver</button></td>

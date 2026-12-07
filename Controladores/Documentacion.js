@@ -1,85 +1,40 @@
-const STORAGE_KEY = "wipacer_documentacion_demo_v1";
-
-const DOCUMENTOS_INICIALES = [
-    {
-        id: 1,
-        codigo: "REN-2026-014",
-        titulo: "Carta de renovación — Contrato Laboral Auxiliar Logístico",
-        categoria: "Carta de Renovación",
-        responsable: "Andrés Felipe Torres",
-        fechaEmision: "2026-11-01",
-        fechaVencimiento: "2026-12-15",
-        estado: "Por renovar",
-        notas: "Notificación de renovación por 6 meses con preaviso reglamentario."
-    },
-    {
-        id: 2,
-        codigo: "CTR-2026-008",
-        titulo: "Contrato de Arrendamiento — Bodega Norte",
-        categoria: "Contrato",
-        responsable: "Inversiones del Norte Ltda.",
-        fechaEmision: "2026-01-15",
-        fechaVencimiento: "2027-01-14",
-        estado: "Vigente",
-        notas: "Incluye cláusulas de mantenimiento preventivo y acceso de vehículos de carga."
-    },
-    {
-        id: 3,
-        codigo: "CNT-2026-102",
-        titulo: "Conciliación Contable y Cierre Mensual — Octubre 2026",
-        categoria: "Contabilidad",
-        responsable: "Área Contable Wipacer",
-        fechaEmision: "2026-11-05",
-        fechaVencimiento: "",
-        estado: "Vigente",
-        notas: "Soporte interno de cuentas por cobrar, retenciones y movimiento de inventarios."
-    },
-    {
-        id: 4,
-        codigo: "EXT-2026-021",
-        titulo: "Póliza y Seguridad Social — Contratista Transporte y Carga",
-        categoria: "Contratista",
-        responsable: "Transportes Boyacá Express S.A.S.",
-        fechaEmision: "2026-10-10",
-        fechaVencimiento: "2026-12-05",
-        estado: "En revisión",
-        notas: "Validación de planilla vigente, ARL y cobertura de mercancía en tránsito."
-    }
-];
-
+const API_DOCUMENTACION = "../Modelos/Documentacion.php";
 let documentos = [];
+let resumenDocumentacion = { total: 0, porRenovar: 0, vigentes: 0, operativos: 0 };
 
 document.addEventListener("DOMContentLoaded", () => {
-    cargarDocumentos();
     establecerFechaPorDefecto();
     enlazarEventos();
-    renderizarTodo();
+    cargarDocumentos().catch(error => mostrarEstado(error.message, "danger"));
 });
 
-function cargarDocumentos() {
-    const guardados = localStorage.getItem(STORAGE_KEY);
-    if (guardados) {
-        try {
-            documentos = JSON.parse(guardados);
-            return;
-        } catch {
-            documentos = [...DOCUMENTOS_INICIALES];
-        }
-    } else {
-        documentos = [...DOCUMENTOS_INICIALES];
-        guardarDocumentos();
-    }
+function mostrarEstado(mensaje, tipo = "success") {
+    const estado = document.getElementById("estadoDocumentacion");
+    estado.textContent = mensaje;
+    estado.className = `alert alert-${tipo}`;
 }
 
-function guardarDocumentos() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(documentos));
+function ocultarEstado() {
+    const estado = document.getElementById("estadoDocumentacion");
+    estado.textContent = "";
+    estado.className = "alert d-none";
+}
+
+function escaparHTML(valor) {
+    const elemento = document.createElement("span");
+    elemento.textContent = valor ?? "";
+    return elemento.innerHTML;
 }
 
 function establecerFechaPorDefecto() {
     const inputEmision = document.getElementById("docEmision");
-    if (inputEmision && !inputEmision.value) {
-        inputEmision.value = new Date().toISOString().split("T")[0];
-    }
+    if (!inputEmision || inputEmision.value) return;
+    const hoy = new Date();
+    inputEmision.value = [
+        hoy.getFullYear(),
+        String(hoy.getMonth() + 1).padStart(2, "0"),
+        String(hoy.getDate()).padStart(2, "0")
+    ].join("-");
 }
 
 function enlazarEventos() {
@@ -87,70 +42,101 @@ function enlazarEventos() {
     document.getElementById("filtroCategoria").addEventListener("change", renderizarTabla);
     document.getElementById("filtroEstado").addEventListener("change", renderizarTabla);
 
-    document.getElementById("formNuevoDocumento").addEventListener("submit", (e) => {
-        e.preventDefault();
+    document.getElementById("formNuevoDocumento").addEventListener("submit", async event => {
+        event.preventDefault();
+        ocultarEstado();
+        const boton = event.currentTarget.querySelector('button[type="submit"]');
+        boton.disabled = true;
 
-        const nuevoDoc = {
-            id: Date.now(),
-            codigo: document.getElementById("docCodigo").value.trim(),
-            titulo: document.getElementById("docTitulo").value.trim(),
-            categoria: document.getElementById("docCategoria").value,
-            responsable: document.getElementById("docResponsable").value.trim(),
-            fechaEmision: document.getElementById("docEmision").value,
-            fechaVencimiento: document.getElementById("docVencimiento").value,
-            estado: document.getElementById("docEstado").value,
-            notas: document.getElementById("docNotas").value.trim() || "Sin observaciones adicionales."
-        };
+        const formulario = new FormData(event.currentTarget);
+        const datos = Object.fromEntries(formulario.entries());
+        datos.accion = "crear";
 
-        documentos.unshift(nuevoDoc);
-        guardarDocumentos();
-        renderizarTodo();
+        try {
+            const respuesta = await fetch(API_DOCUMENTACION, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(datos)
+            });
+            const resultado = await respuesta.json();
+            if (!respuesta.ok || !resultado.success) {
+                throw new Error(resultado.mensaje || "No se pudo guardar el documento");
+            }
 
-        e.target.reset();
-        establecerFechaPorDefecto();
-
-        const modalEl = document.getElementById("modalNuevoDocumento");
-        const modalInstance = bootstrap.Modal.getInstance(modalEl);
-        if (modalInstance) modalInstance.hide();
+            event.currentTarget.reset();
+            establecerFechaPorDefecto();
+            bootstrap.Modal.getInstance(document.getElementById("modalNuevoDocumento"))?.hide();
+            await cargarDocumentos();
+            mostrarEstado(resultado.mensaje);
+        } catch (error) {
+            mostrarEstado(error.message, "danger");
+        } finally {
+            boton.disabled = false;
+        }
     });
 
-    document.getElementById("btnRestaurarDemo").addEventListener("click", () => {
-        documentos = [...DOCUMENTOS_INICIALES];
-        guardarDocumentos();
-        renderizarTodo();
+    document.getElementById("tablaDocumentosBody").addEventListener("click", async event => {
+        const boton = event.target.closest("button[data-accion]");
+        if (!boton) return;
+        const documento = documentos.find(item => Number(item.id) === Number(boton.dataset.id));
+        if (!documento) return;
+
+        if (boton.dataset.accion === "ver") {
+            verDetalle(documento);
+            return;
+        }
+        if (boton.dataset.accion !== "eliminar" ||
+            !window.confirm(`¿Eliminar el documento ${documento.codigo}?`)) return;
+
+        boton.disabled = true;
+        try {
+            const respuesta = await fetch(API_DOCUMENTACION, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ accion: "eliminar", id: documento.id })
+            });
+            const resultado = await respuesta.json();
+            if (!respuesta.ok || !resultado.success) {
+                throw new Error(resultado.mensaje || "No se pudo eliminar el documento");
+            }
+            await cargarDocumentos();
+            mostrarEstado(resultado.mensaje);
+        } catch (error) {
+            mostrarEstado(error.message, "danger");
+            boton.disabled = false;
+        }
     });
+}
+
+async function cargarDocumentos() {
+    const respuesta = await fetch(API_DOCUMENTACION);
+    const resultado = await respuesta.json();
+    if (!respuesta.ok || !resultado.success) {
+        throw new Error(resultado.mensaje || "No se pudieron cargar los documentos");
+    }
+
+    documentos = Array.isArray(resultado.documentos) ? resultado.documentos : [];
+    resumenDocumentacion = resultado.kpis || resumenDocumentacion;
+    renderizarTodo();
 }
 
 function renderizarTodo() {
-    renderizarKPIs();
+    document.getElementById("kpiTotalDocs").textContent = resumenDocumentacion.total;
+    document.getElementById("kpiPorRenovar").textContent = resumenDocumentacion.porRenovar;
+    document.getElementById("kpiVigentes").textContent = resumenDocumentacion.vigentes;
+    document.getElementById("kpiOperativos").textContent = resumenDocumentacion.operativos;
     renderizarTabla();
 }
 
-function renderizarKPIs() {
-    const total = documentos.length;
-    const porRenovar = documentos.filter((d) => d.estado === "Por renovar").length;
-    const vigentes = documentos.filter((d) => d.estado === "Vigente").length;
-    const operativos = documentos.filter(
-        (d) => d.categoria === "Contratista" || d.categoria === "Contabilidad"
-    ).length;
-
-    document.getElementById("kpiTotalDocs").textContent = total;
-    document.getElementById("kpiPorRenovar").textContent = porRenovar;
-    document.getElementById("kpiVigentes").textContent = vigentes;
-    document.getElementById("kpiOperativos").textContent = operativos;
-}
-
 function obtenerBadgeEstado(estado) {
-    switch (estado) {
-        case "Vigente":
-            return `<span class="badge bg-success-subtle text-success border border-success-subtle">Vigente</span>`;
-        case "Por renovar":
-            return `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Por renovar</span>`;
-        case "En revisión":
-            return `<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">En revisión</span>`;
-        default:
-            return `<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Archivado</span>`;
-    }
+    const clases = {
+        "Vigente": "bg-success-subtle text-success border border-success-subtle",
+        "Por renovar": "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+        "En revisión": "bg-info-subtle text-info-emphasis border border-info-subtle",
+        "Archivado": "bg-secondary-subtle text-secondary border border-secondary-subtle"
+    };
+    const clase = clases[estado] || clases.Archivado;
+    return `<span class="badge ${clase}">${escaparHTML(estado)}</span>`;
 }
 
 function renderizarTabla() {
@@ -159,21 +145,19 @@ function renderizarTabla() {
     const estado = document.getElementById("filtroEstado").value;
     const tbody = document.getElementById("tablaDocumentosBody");
 
-    const filtrados = documentos.filter((doc) => {
-        const coincideTexto =
-            !texto ||
-            doc.codigo.toLowerCase().includes(texto) ||
-            doc.titulo.toLowerCase().includes(texto) ||
-            doc.responsable.toLowerCase().includes(texto) ||
-            doc.categoria.toLowerCase().includes(texto);
-
-        const coincideCategoria = !categoria || doc.categoria === categoria;
-        const coincideEstado = !estado || doc.estado === estado;
-
-        return coincideTexto && coincideCategoria && coincideEstado;
+    const filtrados = documentos.filter(documento => {
+        const coincideTexto = !texto || [
+            documento.codigo,
+            documento.titulo,
+            documento.responsable,
+            documento.categoria
+        ].some(valor => String(valor ?? "").toLowerCase().includes(texto));
+        return coincideTexto &&
+            (!categoria || documento.categoria === categoria) &&
+            (!estado || documento.estado === estado);
     });
 
-    if (filtrados.length === 0) {
+    if (!filtrados.length) {
         tbody.innerHTML = `
             <tr>
                 <td colspan="8" class="text-center text-muted py-4">
@@ -183,60 +167,39 @@ function renderizarTabla() {
         return;
     }
 
-    tbody.innerHTML = filtrados
-        .map(
-            (doc) => `
+    tbody.innerHTML = filtrados.map(documento => `
         <tr>
-            <td class="fw-semibold">${escaparHTML(doc.codigo)}</td>
+            <td class="fw-semibold">${escaparHTML(documento.codigo)}</td>
             <td>
-                <div class="fw-semibold">${escaparHTML(doc.titulo)}</div>
-                <small class="text-muted">${escaparHTML(doc.notas)}</small>
+                <div class="fw-semibold">${escaparHTML(documento.titulo)}</div>
+                <small class="text-muted">${escaparHTML(documento.notas)}</small>
             </td>
-            <td><span class="badge bg-light text-dark border badge-cat">${escaparHTML(doc.categoria)}</span></td>
-            <td>${escaparHTML(doc.responsable)}</td>
-            <td>${doc.fechaEmision || "-"}</td>
-            <td>${doc.fechaVencimiento || "No aplica"}</td>
-            <td>${obtenerBadgeEstado(doc.estado)}</td>
+            <td><span class="badge bg-light text-dark border badge-cat">${escaparHTML(documento.categoria)}</span></td>
+            <td>${escaparHTML(documento.responsable)}</td>
+            <td>${escaparHTML(documento.fechaEmision || "-")}</td>
+            <td>${escaparHTML(documento.fechaVencimiento || "No aplica")}</td>
+            <td>${obtenerBadgeEstado(documento.estado)}</td>
             <td class="text-end">
-                <button class="btn btn-sm btn-outline-primary me-1" onclick="verDetalle(${doc.id})" title="Ver detalle">
+                <button class="btn btn-sm btn-outline-primary me-1" data-accion="ver" data-id="${Number(documento.id)}" title="Ver detalle">
                     <i class="bi bi-eye"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-danger" onclick="eliminarDocumento(${doc.id})" title="Eliminar">
+                <button class="btn btn-sm btn-outline-danger" data-accion="eliminar" data-id="${Number(documento.id)}" title="Eliminar">
                     <i class="bi bi-trash"></i>
                 </button>
             </td>
-        </tr>`
-        )
-        .join("");
+        </tr>`).join("");
 }
 
-function verDetalle(id) {
-    const doc = documentos.find((item) => item.id === id);
-    if (!doc) return;
-
-    document.getElementById("detalleTitulo").textContent = `${doc.codigo} — ${doc.titulo}`;
+function verDetalle(documento) {
+    document.getElementById("detalleTitulo").textContent = `${documento.codigo} — ${documento.titulo}`;
     document.getElementById("detalleCuerpo").innerHTML = `
-        <p class="mb-2"><strong>Categoría:</strong> ${escaparHTML(doc.categoria)}</p>
-        <p class="mb-2"><strong>Responsable / Tercero:</strong> ${escaparHTML(doc.responsable)}</p>
-        <p class="mb-2"><strong>Fecha de emisión:</strong> ${doc.fechaEmision || "-"}</p>
-        <p class="mb-2"><strong>Fecha de vencimiento:</strong> ${doc.fechaVencimiento || "No aplica"}</p>
-        <p class="mb-2"><strong>Estado:</strong> ${obtenerBadgeEstado(doc.estado)}</p>
+        <p class="mb-2"><strong>Categoría:</strong> ${escaparHTML(documento.categoria)}</p>
+        <p class="mb-2"><strong>Responsable / Tercero:</strong> ${escaparHTML(documento.responsable)}</p>
+        <p class="mb-2"><strong>Fecha de emisión:</strong> ${escaparHTML(documento.fechaEmision || "-")}</p>
+        <p class="mb-2"><strong>Fecha de vencimiento:</strong> ${escaparHTML(documento.fechaVencimiento || "No aplica")}</p>
+        <p class="mb-2"><strong>Estado:</strong> ${obtenerBadgeEstado(documento.estado)}</p>
         <hr>
-        <p class="mb-0"><strong>Observaciones:</strong><br>${escaparHTML(doc.notas)}</p>
+        <p class="mb-0"><strong>Observaciones:</strong><br>${escaparHTML(documento.notas)}</p>
     `;
-
-    const modal = new bootstrap.Modal(document.getElementById("modalDetalleDocumento"));
-    modal.show();
-}
-
-function eliminarDocumento(id) {
-    documentos = documentos.filter((item) => item.id !== id);
-    guardarDocumentos();
-    renderizarTodo();
-}
-
-function escaparHTML(valor) {
-    const div = document.createElement("div");
-    div.textContent = valor ?? "";
-    return div.innerHTML;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("modalDetalleDocumento")).show();
 }

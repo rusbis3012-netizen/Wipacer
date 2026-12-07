@@ -44,7 +44,7 @@
                 <span class="app-avatar">AD</span>
                 <span class="app-account-name">Administrador<small id="nombreUsuario">Sucursal Norte</small></span>
             </div>
-            <a class="app-logout" href="Login.html">Cerrar sesión</a>
+            <a class="app-logout" href="../Modelos/CerrarSesion.php">Cerrar sesión</a>
         </div>
     </aside>
     <div class="app-main">
@@ -74,16 +74,13 @@
                     </div>
 
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-outline-secondary rounded-3 px-3 py-2"
-                            id="btnRestaurarDemo">
-                            <i class="bi bi-arrow-counterclockwise"></i> Restaurar Demo
-                        </button>
                         <button type="button" class="btn btn-wipacer rounded-3 px-4 py-2" data-bs-toggle="modal"
                             data-bs-target="#modalNuevoDocumento">
                             <i class="bi bi-file-earmark-plus"></i> Nuevo Documento
                         </button>
                     </div>
                 </div>
+                <div id="estadoDocumentacion" class="alert d-none" role="status" aria-live="polite"></div>
 
                 <!-- KPIs -->
                 <section class="row g-3 mb-4">

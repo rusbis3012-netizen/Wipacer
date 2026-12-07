@@ -1,70 +1,74 @@
 <?php
 session_start();
-header("Content-Type: application/json");
+header('Content-Type: application/json; charset=utf-8');
 
-if(
-    !isset($_SESSION['IdUsuario']) ||
-    !isset($_SESSION['IdEmpresa'])
-){
+if (!isset($_SESSION['IdUsuario'], $_SESSION['IdEmpresa'])) {
     http_response_code(401);
-
-    echo json_encode([
-        "success" => false,
-        "mensaje" => "Debes iniciar sesion"
-    ]);
+    echo json_encode(['success' => false, 'mensaje' => 'Debes iniciar sesión']);
     exit;
 }
 
-require_once "../Config/Conexion.php";
+require_once __DIR__ . '/../Config/Conexion.php';
 
-try{
-    $conexion = new Conexion();
-    $pdo = $conexion->conectar();
+try {
+    $pdo = (new Conexion())->conectar();
 
-      $consultaClientes = $pdo->prepare("
-        SELECT IdCliente, Nombre, Apellido
-        FROM cliente
-        WHERE IdEmpresa = :IdEmpresa
-        ORDER BY Nombre ASC
-    ");
+    $clientes = $pdo->query("
+        SELECT id_cliente AS IdCliente, nombre_razon_social AS Nombre
+        FROM clientes
+        ORDER BY nombre_razon_social
+    ")->fetchAll();
 
-    $consultaClientes->execute([
-        ':IdEmpresa' => $_SESSION['IdEmpresa']
-    ]);
+    $productos = $pdo->query("
+        SELECT
+            id_producto AS IdProducto,
+            nombre_producto AS Nombre,
+            precio_venta AS PrecioVenta,
+            stock_actual AS Stock
+        FROM productos
+        WHERE estado = 'Disponible' AND stock_actual > 0
+        ORDER BY nombre_producto
+    ")->fetchAll();
 
-    $clientes = $consultaClientes->fetchAll();
+    $ventas = $pdo->query("
+        SELECT
+            v.id_venta,
+            v.numero_venta,
+            COALESCE(c.nombre_razon_social, 'Cliente eliminado') AS cliente,
+            v.fecha_venta,
+            v.total,
+            v.estado
+        FROM ventas v
+        LEFT JOIN clientes c ON c.id_cliente = v.id_cliente
+        ORDER BY v.fecha_venta DESC, v.id_venta DESC
+    ")->fetchAll();
 
-    //Consultar los productos que tengan inventario disponible
-    $consultaProductos = $pdo->prepare("
-        SELECT DISTINCT p.IdProducto, p.Nombre, p.PrecioVenta
-        FROM producto p
-        INNER JOIN inventario i ON p.IdProducto = i.IdProducto
-        WHERE p.IdEmpresa = :IdEmpresa
-        AND i.CantidadDisponible > 0
-        ORDER BY p.Nombre ASC
-    ");
+    $resumen = $pdo->query("
+        SELECT
+            COUNT(*) AS total,
+            COALESCE(SUM(CASE WHEN estado = 'Completada' THEN total ELSE 0 END), 0) AS ingresos,
+            SUM(CASE WHEN estado = 'Completada' THEN 1 ELSE 0 END) AS pagadas,
+            SUM(CASE WHEN estado = 'Pendiente' THEN 1 ELSE 0 END) AS pendientes
+        FROM ventas
+    ")->fetch();
 
-    $consultaProductos->execute([
-        ':IdEmpresa' => $_SESSION['IdEmpresa']
-    ]);
-
-    $productos = $consultaProductos->fetchAll();
-
-    //Enviar los datos a JavaScript
     echo json_encode([
-        "success" => true,
-        "clientes" => $clientes,
-        "productos" => $productos
-    ]);
-
-} catch (Exception $error) {
-
+        'success' => true,
+        'clientes' => $clientes,
+        'productos' => $productos,
+        'ventas' => $ventas,
+        'resumen' => [
+            'total' => (int) $resumen['total'],
+            'ingresos' => (float) $resumen['ingresos'],
+            'pagadas' => (int) $resumen['pagadas'],
+            'pendientes' => (int) $resumen['pendientes']
+        ]
+    ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+} catch (Throwable $error) {
     error_log($error->getMessage());
-
     http_response_code(500);
-
     echo json_encode([
-        "success" => false,
-        "mensaje" => "No se pudieron cargar los datos"
+        'success' => false,
+        'mensaje' => 'No se pudieron cargar los datos de ventas'
     ]);
 }

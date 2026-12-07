@@ -43,14 +43,14 @@
         <div class="app-sidebar-bottom">
             <div class="app-account">
                 <span class="app-avatar">AD</span>
-                <span class="app-account-name">Administrador<small>Sucursal Norte</small></span>
+                <span class="app-account-name"><span id="nombreUsuario">Usuario</span><small id="empresaUsuario">Mi empresa</small></span>
             </div>
-            <a class="app-logout" href="Login.html">Cerrar sesión</a>
+            <a class="app-logout" href="../Modelos/CerrarSesion.php">Cerrar sesión</a>
         </div>
     </aside>
     <div class="app-main">
         <header class="app-topbar">
-            <div class="app-branch"><span class="app-branch-dot"></span>Sucursal Norte⌄</div>
+            <div class="app-branch"><span class="app-branch-dot"></span><span id="nombreEmpresa">Mi empresa</span></div>
             <label class="app-search"><span>⌕</span><input type="search"
                     placeholder="Buscar o ejecutar comando"></label>
             <div class="app-topbar-actions">
@@ -62,29 +62,29 @@
         <main class="app-content">
             <section class="welcome-hero">
                 <div>
-                    <span class="welcome-eyebrow">MARTES, 1 DE DICIEMBRE · SUCURSAL NORTE</span>
-                    <h1>Buenos días, administrador</h1>
+                    <span id="welcomeFecha" class="welcome-eyebrow">Resumen de la operación</span>
+                    <h1 id="welcomeSaludo">Bienvenido</h1>
                     <p>Este es el resumen de la operación de tu empresa. Todo está listo para continuar.</p>
                     <a class="welcome-learn-more" href="Servicios.html"><i class="bi bi-stars"></i> Conoce nuestros
                         servicios <i class="bi bi-arrow-up-right"></i></a>
                 </div>
-                <span class="app-live-badge"><span class="app-branch-dot"></span>Sistema operativo</span>
+                <span id="estadoSistema" class="app-live-badge"><span class="app-branch-dot"></span>Datos en tiempo real</span>
                 <div class="welcome-orbit" aria-hidden="true"><span>W</span></div>
             </section>
 
             <section class="welcome-kpis" aria-label="Resumen de la operación">
                 <article class="welcome-kpi"><span class="welcome-kpi-icon icon-blue"><i
                             class="bi bi-graph-up-arrow"></i></span><span class="welcome-kpi-label">Ventas del
-                        mes</span><strong>$8.45 M</strong><small>↑ 12.8% frente al mes anterior</small></article>
+                        mes</span><strong id="kpiVentasMes">$0</strong><small>Ventas completadas este mes</small></article>
                 <article class="welcome-kpi"><span class="welcome-kpi-icon icon-green"><i
                             class="bi bi-box-seam"></i></span><span class="welcome-kpi-label">Unidades en
-                        inventario</span><strong>6,280</strong><small>Distribuidas en 3 bodegas</small></article>
+                        inventario</span><strong id="kpiUnidades">0</strong><small id="detalleInventario">En bodegas activas</small></article>
                 <article class="welcome-kpi"><span class="welcome-kpi-icon icon-purple"><i
                             class="bi bi-receipt"></i></span><span class="welcome-kpi-label">Facturas
-                        emitidas</span><strong>42</strong><small>Este mes</small></article>
+                        emitidas</span><strong id="kpiFacturas">0</strong><small>Este mes</small></article>
                 <article class="welcome-kpi"><span class="welcome-kpi-icon icon-coral"><i
                             class="bi bi-exclamation-lg"></i></span><span class="welcome-kpi-label">Alertas
-                        pendientes</span><strong>1</strong><small>Requiere revisión</small></article>
+                        pendientes</span><strong id="kpiAlertas">0</strong><small>Stock bajo y documentos por vencer</small></article>
             </section>
 
             <section class="welcome-section">
@@ -126,22 +126,16 @@
                             <p>Movimientos registrados en tu organización.</p>
                         </div><a href="Bodegas.html">Ver actividad</a>
                     </div>
-                    <div class="activity-row"><span class="activity-dot activity-sale"></span><span><strong>Nueva venta
-                                registrada</strong><small>VTA-0042 · Cliente Comercial Andina</small></span><time>Hace
-                            12 min</time></div>
-                    <div class="activity-row"><span class="activity-dot activity-stock"></span><span><strong>Entrada de
-                                inventario</strong><small>Bodega Central · 120 unidades</small></span><time>Hace 38
-                            min</time></div>
-                    <div class="activity-row"><span class="activity-dot activity-doc"></span><span><strong>Documento
-                                próximo a vencer</strong><small>Contrato de arrendamiento · 7
-                                días</small></span><time>Hace 1 h</time></div>
+                    <div id="actividadReciente">
+                        <div class="activity-row"><span class="activity-dot activity-sale"></span><span><strong>Sin actividad reciente</strong><small>Las ventas y movimientos aparecerán aquí.</small></span></div>
+                    </div>
                 </article>
                 <article class="welcome-health app-card">
                     <span class="health-icon">✓</span>
                     <h2>Tu operación está en orden</h2>
-                    <p>Todos los módulos están conectados y sincronizados.</p>
-                    <div class="health-status"><span>Conectividad</span><strong>Estable</strong></div>
-                    <div class="health-status"><span>Última sincronización</span><strong>Ahora</strong></div>
+                    <p>Resumen actualizado desde los datos guardados.</p>
+                    <div class="health-status"><span>Conectividad</span><strong id="estadoConexion">Cargando</strong></div>
+                    <div class="health-status"><span>Última sincronización</span><strong id="ultimaSincronizacion">—</strong></div>
                 </article>
             </section>
 
@@ -162,7 +156,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"></script>
-    <script src="../Controladores/MenuUnificado.js" defer></script>
+    <script src="../Controladores/Welcome.js" defer></script>
 </body>
 
 </html>

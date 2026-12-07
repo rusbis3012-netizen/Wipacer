@@ -44,7 +44,7 @@ try {
     if (!$cliente->fetchColumn()) throw new RuntimeException("El cliente no existe");
 
     $productoStmt = $pdo->prepare("
-        SELECT id_producto, precio_venta, stock_actual
+        SELECT id_producto, id_bodega, precio_venta, stock_actual
         FROM productos
         WHERE id_producto = :id AND estado = 'Disponible'
         LIMIT 1 FOR UPDATE
@@ -107,6 +107,20 @@ try {
     $actualizarStock->execute([
         ":cantidad" => $cantidad,
         ":producto" => $datos["producto"]
+    ]);
+
+    $registrarMovimiento = $pdo->prepare("
+        INSERT INTO movimientos_bodega (
+            id_producto, id_bodega, id_usuario, tipo, cantidad, estado
+        ) VALUES (
+            :producto, :bodega, :usuario, 'DESCARGUE', :cantidad, 'Completado'
+        )
+    ");
+    $registrarMovimiento->execute([
+        ":producto" => $datos["producto"],
+        ":bodega" => $producto["id_bodega"],
+        ":usuario" => $idUsuario,
+        ":cantidad" => $cantidad
     ]);
 
     $pdo->commit();
