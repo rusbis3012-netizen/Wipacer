@@ -58,168 +58,165 @@
             </div>
         </header>
         <main class="app-content">
-
             <div class="container py-4">
-                <div class="app-page-heading">
+                <header class="app-page-heading d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                     <div class="module-heading-copy">
                         <span class="module-heading-icon" aria-hidden="true"><i class="bi bi-receipt-cutoff"></i></span>
                         <div>
-                            <h1>Facturación electrónica</h1>
-                            <p>Prepara una factura, revisa sus conceptos y confirma el total a pagar.</p>
+                            <h1>Facturación</h1>
+                            <p>Emite y consulta facturas asociadas a ventas completadas.</p>
                         </div>
                     </div>
-                    <span class="app-live-badge">Borrador nuevo</span>
+                    <span class="app-live-badge">Registro interno</span>
+                </header>
+
+                <div class="alert alert-info py-2" role="note">
+                    Estas facturas se guardan en el sistema; esta pantalla no las transmite ni las autoriza ante la DIAN.
                 </div>
+                <div id="mensajeFactura" class="alert d-none" role="status" aria-live="polite"></div>
 
-                <div id="InfoClientes" class="row g-4">
-                    <div class="col-md-12">
-                        <div class="card modulo-card shadow-sm p-4 bg-white">
-
-                            <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
-                                <i class="bi bi-person-lines-fill icono-principal"></i>
-                                <div>
-                                    <h4 class="text-primary">Información del cliente y Facturación</h4>
-                                    <span class="small text-muted">Complete los datos requeridos para la emisión de su
-                                        factura.</span>
-                                </div>
-                            </div>
-
-                            <div class="row g-4">
-                                <div class="col-md-6">
-                                    <label class="form-label">Cliente</label>
-                                    <select class="form-select">
-                                        <option value=""> Seleccionar o Buscar Cliente </option>
-                                        <option value="1">ACME Industrial S.A.S.</option>
-                                        <option value="2">Comercializadora Andina</option>
-                                    </select>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label class="form-label">Forma de Pago</label>
-                                    <select class="form-select">
-                                        <option value="">Seleccionar Forma de Pago</option>
-                                        <option>Efectivo o Transferencia</option>
-                                        <option>Crédito - 30 días</option>
-                                    </select>
-                                </div>
-
-                                <div class="col-md-3">
-                                    <label class="form-label">Fecha de Emisión</label>
-                                    <input type="date" class="form-control" value="2026-10-28">
-                                </div>
-
-                                <div class="col-md-3">
-                                    <label class="form-label">Fecha de Vencimiento</label>
-                                    <input type="date" class="form-control" value="2026-10-28">
-                                </div>
-
-                                <div class="col-md-3">
-                                    <label class="form-label">Orden de Compra</label>
-                                    <input type="text" class="form-control" required placeholder="ejemplo: OC-2026-99">
-                                </div>
+                <form id="formFactura">
+                    <section class="card modulo-card shadow-sm p-4 bg-white mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
+                            <i class="bi bi-person-lines-fill icono-principal" aria-hidden="true"></i>
+                            <div>
+                                <h4 class="text-primary m-0">Datos de la venta</h4>
+                                <span class="small text-muted">Solo se pueden facturar ventas completadas aún no facturadas.</span>
                             </div>
                         </div>
-                    </div>
-                </div>
 
-                <div id="DetalleProductos" class="row g-4 mt-1">
-                    <div class="col-md-12">
-                        <div class="card modulo-card shadow-sm p-4 bg-white">
-
-
-                            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-box-seam-fill icono-principal"></i>
-                                    <div>
-                                        <h4 class="text-primary m-0">DETALLE DE PRODUCTOS Y SERVICIOS</h4>
-                                    </div>
-                                </div>
-                                <button class="btn btn-outline-primary btn-sm">
-                                    <i class="bi bi-plus-lg"></i> Agregar Producto
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="ventaFactura">Venta por facturar</label>
+                                <select class="form-select" id="ventaFactura" name="id_venta" required>
+                                    <option value="">Cargando ventas...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <span class="form-label d-block">Cliente</span>
+                                <strong id="clienteFactura" class="d-block">Selecciona una venta</strong>
+                                <small id="documentoClienteFactura" class="text-muted"></small>
+                            </div>
+                            <div class="col-md-3">
+                                <span class="form-label d-block">Forma de pago</span>
+                                <strong id="metodoPagoFactura">—</strong>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="observacionesFactura">Observaciones</label>
+                                <textarea class="form-control" id="observacionesFactura" name="observaciones"
+                                    rows="2" maxlength="2000" placeholder="Opcional"></textarea>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end justify-content-md-end">
+                                <button id="crearFactura" type="submit" class="btn btn-primary px-4" disabled>
+                                    <i class="bi bi-check2-circle me-1" aria-hidden="true"></i> Emitir factura
                                 </button>
                             </div>
-                            <div class="table-responsive">
-                                <table class="table table-bordered align-middle">
-                                    <thead class="table-light">
-                                        <tr class="text-center small text-uppercase">
-                                            <th>#</th>
-                                            <th>Código</th>
-                                            <th>Descripción</th>
-                                            <th>Cantidad</th>
-                                            <th>Valor Unitario</th>
-                                            <th>Subtotal</th>
-                                            <th>% Desc</th>
-                                            <th>IVA %</th>
-                                            <th>Total Item</th>
-                                            <th><i class="bi bi-trash"></i></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tablaProductos">
-                                        <tr class="invoice-empty-state">
-                                            <td colspan="10">
-                                                <span class="invoice-empty-icon"><i class="bi bi-receipt"></i></span>
-                                                <strong>Aún no hay conceptos en esta factura</strong>
-                                                <small>Agrega productos o servicios para calcular los subtotales e
-                                                    impuestos.</small>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                        </div>
+                    </section>
+
+                    <section class="card modulo-card shadow-sm p-4 bg-white mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
+                            <i class="bi bi-box-seam-fill icono-principal" aria-hidden="true"></i>
+                            <div>
+                                <h4 class="text-primary m-0">Conceptos de la venta</h4>
+                                <span id="referenciaVenta" class="small text-muted">Selecciona una venta para ver sus conceptos.</span>
                             </div>
                         </div>
-                    </div>
-                </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered align-middle">
+                                <thead>
+                                    <tr class="text-center small text-uppercase">
+                                        <th>#</th>
+                                        <th>Código</th>
+                                        <th>Descripción</th>
+                                        <th>Cantidad</th>
+                                        <th>Valor unitario</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaProductos">
+                                    <tr class="invoice-empty-state">
+                                        <td colspan="6">
+                                            <span class="invoice-empty-icon"><i class="bi bi-receipt"></i></span>
+                                            <strong>Aún no hay conceptos para mostrar</strong>
+                                            <small>Los conceptos y valores se toman directamente de la venta.</small>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </form>
 
-                <div id="TotalesFactura" class="row g-4 mt-1 justify-content-end">
+                <section id="TotalesFactura" class="row g-4 mb-4 justify-content-end">
                     <div class="col-md-5">
                         <div class="card modulo-card shadow-sm p-4 bg-white">
-                            <h5 class="fw-bold text-uppercase pb-2 border-bottom mb-3">
-                                Totales de la Factura
-                            </h5>
+                            <h5 class="fw-bold text-uppercase pb-2 border-bottom mb-3">Totales de la venta</h5>
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="text-muted">Subtotal</span>
                                 <strong id="subtotalFactura">$0</strong>
                             </div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="text-muted">Descuentos</span>
-                                <strong id="descuentosFactura">$0</strong>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="text-muted">Subtotal Gravable</span>
-                                <strong id="gravableFactura">$0</strong>
-                            </div>
+                            
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="text-muted">IVA (19%)</span>
+                                <span class="text-muted">Impuestos registrados</span>
                                 <strong id="ivaFactura">$0</strong>
                             </div>
-                            <div class="border-top pt-2 mb-2">
-                                <div class="d-flex justify-content-between align-items-center mb-1 small">
-                                    <span class="text-muted">Retenciones (ReteFuente 2.5%)</span>
-                                    <strong id="reteFuenteFactura">$0</strong>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center small">
-                                    <span class="text-muted">Retenciones (ReteICA 1%)</span>
-                                    <strong id="reteIcaFactura">$0</strong>
-                                </div>
-                            </div>
-                            <div
-                                class="border-top border-dark border-2 pt-3 mt-2 d-flex justify-content-between align-items-center">
+                            <div class="border-top border-dark border-2 pt-3 mt-2 d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h4 class="fw-bold m-0">GRAN TOTAL</h4>
-                                    <small class="text-muted">Total a pagar cliente</small>
+                                    <h4 class="fw-bold m-0">TOTAL</h4>
+                                    <small class="text-muted">Total de la venta</small>
                                 </div>
                                 <h4 class="fw-bold m-0" id="granTotalFactura">$0</h4>
                             </div>
                         </div>
                     </div>
-                </div>
+                </section>
+
+                <section class="card modulo-card shadow-sm p-4 bg-white">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-2 border-bottom">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-journal-check icono-principal" aria-hidden="true"></i>
+                            <div>
+                                <h4 class="text-primary m-0">Facturas emitidas</h4>
+                                <span class="small text-muted">Consulta e imprime las facturas guardadas.</span>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <input type="search" class="form-control" id="buscarFactura"
+                                placeholder="Buscar factura, venta o cliente" aria-label="Buscar facturas">
+                            <select class="form-select" id="filtroEstadoFactura" aria-label="Filtrar por estado">
+                                <option value="">Todos los estados</option>
+                                <option value="Emitida">Emitida</option>
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="Rechazada">Rechazada</option>
+                                <option value="Anulada">Anulada</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="small text-uppercase">
+                                    <th>N.º factura</th>
+                                    <th>Venta</th>
+                                    <th>Cliente</th>
+                                    <th>Emisión</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaFacturas">
+                                <tr><td colspan="7" class="text-center text-muted py-4">Cargando facturas...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
         </main>
     </div>
 
-    <script>
-
-    </script>
+    <script src="../Controladores/Facturacion.js"></script>
 </body>
 
 </html>
