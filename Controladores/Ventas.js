@@ -9,170 +9,175 @@ const productoVenta = document.getElementById("productoVenta");
 const cantidadVenta = document.getElementById("cantidadVenta");
 const precioVenta = document.getElementById("precioVenta");
 const metodoVenta = document.getElementById("metodoVenta");
+const buscadorVentas = document.getElementById("buscarventa");
+const filtroEstado = document.getElementById("filtroEstado");
 
-
-async function cargarDatosVentas() {
-    try{
-
-        const respuesta = await fetch ("../Modelos/obtenerDatosVentas.php");
-        const resultado = await respuesta.json();
-
-        if(!resultado.success){
-            alert("No se pudieron cargar los datos");
-            return;
-        }
-
-        clienteVenta.innerHTML = '<option value = "">Seleccionar cliente</option>';
-        
-        resultado.clientes.forEach((cliente)=> {
-            const opcion = document.createElement("option");
-
-            opcion.value = cliente.IdCliente;
-            opcion.textContent = cliente.Nombre + "" + cliente.Apellido;
-            clienteVenta.appendChild(opcion);
-        });
-
-        // Cargar los productos en el select
-        productoVenta.innerHTML = '<option value="">Seleccionar producto</option>';
-
-        resultado.productos.forEach((producto)=>{
-            const opcion = document.createElement("option");
-
-            opcion.value = producto.IdProducto;
-            opcion.textContent = producto.Nombre;
-            opcion.dataset.precio = producto.PrecioVenta;
-
-            productoVenta.appendChild(opcion);
-        });
-    }catch(error){
-        console.error("Error al cargar los clientes:", error);
-        alert("Error al cargar los clientes");
-    }
-    
-}
-
-
-cargarDatosVentas();
-//rellenar precio automatic
-productoVenta.addEventListener("change", () =>{
-    const productoSeleccionado = productoVenta.options[productoVenta.selectedIndex];
-
-    const precio = productoSeleccionado.dataset.precio;
-
-    precioVenta.value = precio || "";
-});
-
-
-
-//registrar una nueva venta 
-formularioVenta.addEventListener("submit", async (event) => { //submit es para detectar cuando se envia el formulario 
-    event.preventDefault(); //evita que la pagina se recargue
-
-    const cliente = clienteVenta.value; //el.value obtiene e, valor escrito en un campo
-    const producto = productoVenta.value;
-    const cantidad = parseInt(cantidadVenta.value); //parseInt pasa de valor a numero entero
-    const precio = parseFloat(precioVenta.value); // parseFloat pasa de valor a numero decimal
-    const metodo = metodoVenta.value;
-
-    const respuesta = await fetch( "../Modelos/guardarVentas.php",{
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body:JSON.stringify({
-            cliente: cliente,
-            producto: producto,
-            cantidad: cantidad,
-            metodoPago: metodo
-        })
-    });
-
-    const resultado = await respuesta.json();
-    if(!respuesta.ok || !resultado.success){
-        alert(resultado.mensaje || "No se pudo registrar la venta");
-        return;
-    }
-    const total = cantidad * precio; //calcula el valor total de la venta
-
-    const numeroVenta = tablaVentas.rows.length + 1; //cuenta las filas que existen en la tabla
-    const factura = "VTA-" + String(numeroVenta).padStart(3,"0"); //padStart completa el numero de la factura con 0
-
-    const fecha = new Date().toLocaleDateString("es-CO"); //formatea la fecha para colombia 
-
-     const totalFormateado = total.toLocaleString("es-CO", { // convierte el total a moneda colombiana
+function formatoDinero(valor) {
+    return Number(valor || 0).toLocaleString("es-CO", {
         style: "currency",
         currency: "COP",
         maximumFractionDigits: 0
     });
+}
 
-    const nuevaFila = document.createElement("tr"); //crea una fila
+function fechaCorta(fecha) {
+    if (!fecha) return "";
+    return new Date(fecha).toLocaleDateString("es-CO");
+}
 
-    nuevaFila.innerHTML = `
-        <td>${factura}</td>
-        <td>${cliente}</td>
-        <td>${fecha}</td>
-        <td>${totalFormateado}</td>
-        <td><span class="estado pagada">Pagada</span></td>
-        <td><button type="button" class="boton-ver">Ver</button></td>
-    `;
+function claseEstado(estado) {
+    if (estado === "Pendiente") return "pendiente";
+    if (estado === "Anulada") return "cancelada";
+    return "pagada";
+}
 
-     tablaVentas.prepend(nuevaFila); // agrega la fila al iniio de la tabla
+function mostrarVentas(ventas) {
+    tablaVentas.innerHTML = "";
 
-    alert("Venta registrada correctamente. Método de pago: " + metodo); //mensaje
+    if (!ventas.length) {
+        tablaVentas.innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-4">Aún no hay ventas registradas.</td></tr>';
+        return;
+    }
 
-    formularioVenta.reset(); //reset limpia los cambios del formulario
-    modal.style.display = "none";
+    ventas.forEach((venta) => {
+        const fila = document.createElement("tr");
+        fila.dataset.estado = venta.estado;
+        fila.innerHTML = `
+            <td>${venta.numero_venta}</td>
+            <td>${venta.cliente || "Cliente eliminado"}</td>
+            <td>${fechaCorta(venta.fecha_venta)}</td>
+            <td>${formatoDinero(venta.total)}</td>
+            <td><span class="estado ${claseEstado(venta.estado)}">${venta.estado}</span></td>
+            <td><button type="button" class="btn btn-sm btn-outline-primary boton-ver" data-venta="${venta.id_venta}">Ver</button></td>
+        `;
+        tablaVentas.appendChild(fila);
+    });
+}
+
+function filtrarVentas() {
+    const texto = buscadorVentas.value.toLowerCase().trim();
+    const estado = filtroEstado.value;
+
+    tablaVentas.querySelectorAll("tr").forEach((fila) => {
+        if (!fila.dataset.estado) return;
+        const coincideTexto = fila.textContent.toLowerCase().includes(texto);
+        const coincideEstado = !estado ||
+            (estado === "Pagada" && fila.dataset.estado === "Completada") ||
+            fila.dataset.estado === estado;
+        fila.style.display = coincideTexto && coincideEstado ? "" : "none";
+    });
+}
+
+async function cargarDatosVentas() {
+    try {
+        const respuesta = await fetch("../Modelos/obtenerDatosVentas.php");
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+            throw new Error(resultado.mensaje || "No se pudieron cargar los datos");
+        }
+
+        clienteVenta.innerHTML = '<option value="">Seleccionar cliente</option>';
+        resultado.clientes.forEach((cliente) => {
+            const opcion = document.createElement("option");
+            opcion.value = cliente.IdCliente;
+            opcion.textContent = cliente.Nombre;
+            clienteVenta.appendChild(opcion);
+        });
+
+        productoVenta.innerHTML = '<option value="">Seleccionar producto</option>';
+        resultado.productos.forEach((producto) => {
+            const opcion = document.createElement("option");
+            opcion.value = producto.IdProducto;
+            opcion.textContent = `${producto.Nombre} (Stock: ${producto.Stock})`;
+            opcion.dataset.precio = producto.PrecioVenta;
+            productoVenta.appendChild(opcion);
+        });
+
+        document.getElementById("ventasTotales").textContent = resultado.resumen.total;
+        document.getElementById("ventasIngresos").textContent = formatoDinero(resultado.resumen.ingresos);
+        document.getElementById("ventasPagadas").textContent = resultado.resumen.pagadas;
+        document.getElementById("ventasPendientes").textContent = resultado.resumen.pendientes;
+        document.getElementById("estadoPagosCantidad").textContent =
+            `${resultado.resumen.total} ventas registradas`;
+        document.getElementById("estadoPagosPagadas").textContent = resultado.resumen.pagadas;
+        document.getElementById("estadoPagosPendientes").textContent = resultado.resumen.pendientes;
+        const porcentaje = resultado.resumen.total
+            ? Math.round((resultado.resumen.pagadas / resultado.resumen.total) * 100)
+            : 0;
+        document.getElementById("estadoPagosPorcentaje").textContent = `${porcentaje}%`;
+        document.getElementById("estadoPagosPorcentaje").setAttribute(
+            "aria-label",
+            `${porcentaje} por ciento pagadas`
+        );
+        document.getElementById("estadoPagosNota").textContent = resultado.resumen.total
+            ? `El ${porcentaje}% de las ventas ya está al día.`
+            : "Aún no hay ventas registradas.";
+        mostrarVentas(resultado.ventas);
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+    }
+}
+
+productoVenta.addEventListener("change", () => {
+    const seleccionada = productoVenta.options[productoVenta.selectedIndex];
+    precioVenta.value = seleccionada?.dataset.precio || "";
 });
 
+formularioVenta.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
+    const botonGuardar = formularioVenta.querySelector('button[type="submit"]');
+    botonGuardar.disabled = true;
 
-//const es una variable que no se reasigna
+    try {
+        const respuesta = await fetch("../Modelos/guardarVentas.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                cliente: clienteVenta.value,
+                producto: productoVenta.value,
+                cantidad: cantidadVenta.value,
+                metodoPago: metodoVenta.value
+            })
+        });
+        const resultado = await respuesta.json();
 
-botonAbrir.addEventListener("click", () => { //() => { despues de que 
-    modal.style.display = "flex"; 
-    //el display controla como se muestra el elemento
-    //flex hace que el elemento se muestre utilizando flexbox
-    //cuando presione registrar la ventana aparece
+        if (!respuesta.ok || !resultado.success) {
+            throw new Error(resultado.mensaje || "No se pudo registrar la venta");
+        }
 
-})
-botonCerrar.addEventListener("click", () => {
-    modal.style.display = "none";
-    // none oculta la ventana
-    //cierra con la x
-})
-botonCancelar.addEventListener("click", () => {
-    modal.style.display = "none";
-    //cierra pero con cancelar
-})
-// Cerrar al hacer clic fuera del formulario
-modal.addEventListener("click", (event) => {
-    if (event.target === modal) { //event recibe la informacion de ese click
-        //event.target identifica donde se presiono
+        formularioVenta.reset();
+        precioVenta.value = "";
         modal.style.display = "none";
+        await cargarDatosVentas();
+        alert(`Venta registrada: ${resultado.numeroVenta}`);
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        botonGuardar.disabled = false;
     }
 });
 
-const buscadorVentas = document.getElementById("buscarventa");
-
-
-buscadorVentas.addEventListener("input", () => { //  input Detecta cuando el usuario escribe en el buscador
-
-   
-    const textoBusqueda = buscadorVentas.value.toLowerCase().trim(); //toLowerCase obtiene el texto escrito y lo convierte a minusculas
-
-    
-    const filas = tablaVentas.querySelectorAll("tr"); // Coge todas las filas que existen la tabla
-
-    // Recorre cada fila de la tabla
-    filas.forEach((fila) => {
-
-        // convierte a minusculas
-        const contenidoFila = fila.textContent.toLowerCase();
-
-        // Comprueba si el contenido coincide con lo que se esta buscando
-        const coincide = contenidoFila.includes(textoBusqueda);
-
-        // Muestra la fila si coincide o la oculta si no coincide
-        fila.style.display = coincide ? "" : "none";
-    });
+botonAbrir.addEventListener("click", () => {
+    modal.style.display = "flex";
 });
+botonCerrar.addEventListener("click", () => modal.style.display = "none");
+botonCancelar.addEventListener("click", () => modal.style.display = "none");
+modal.addEventListener("click", (event) => {
+    if (event.target === modal) modal.style.display = "none";
+});
+
+buscadorVentas.addEventListener("input", filtrarVentas);
+filtroEstado.addEventListener("change", filtrarVentas);
+
+tablaVentas.addEventListener("click", (event) => {
+    const boton = event.target.closest(".boton-ver");
+    if (!boton) return;
+    const fila = boton.closest("tr");
+    alert(`Venta ${fila.children[0].textContent}\nCliente: ${fila.children[1].textContent}\nTotal: ${fila.children[3].textContent}`);
+});
+
+precioVenta.readOnly = true;
+cargarDatosVentas();

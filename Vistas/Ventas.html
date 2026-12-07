@@ -99,7 +99,7 @@
                             <h5 class="card-title text-secondary">Ventas totales</h5>
                             <!-- card-title identifica el titulo de la tarjeta -->
 
-                            <h2 class="fw-bold value-ink">128</h2>
+                            <h2 id="ventasTotales" class="fw-bold value-ink">0</h2>
                             <!-- fw-bold coloca el numero en negrita -->
 
                             <p class="text-secondary mb-0">Ventas registradas</p>
@@ -118,7 +118,7 @@
                                     aria-hidden="true"></i></span>
                             <h5 class="card-title text-secondary">Ingresos</h5>
 
-                            <h2 class="fw-bold value-green">$8.450.000</h2>
+                            <h2 id="ventasIngresos" class="fw-bold value-green">$0</h2>
                             <!-- Se utiliza el color verde suave de la paleta Wipacer -->
 
                             <p class="text-secondary mb-0">Ingresos acumulados</p>
@@ -136,7 +136,7 @@
                                     aria-hidden="true"></i></span>
                             <h5 class="card-title text-secondary">Ventas pagadas</h5>
 
-                            <h2 class="fw-bold value-blue">110</h2>
+                            <h2 id="ventasPagadas" class="fw-bold value-blue">0</h2>
 
                             <p class="text-secondary mb-0">Ventas completadas</p>
 
@@ -154,7 +154,7 @@
                                     aria-hidden="true"></i></span>
                             <h5 class="card-title text-secondary">Pendientes</h5>
 
-                            <h2 class="fw-bold value-coral">18</h2>
+                            <h2 id="ventasPendientes" class="fw-bold value-coral">0</h2>
 
 
                             <p class="text-secondary mb-0">Ventas por completar</p>
@@ -196,16 +196,16 @@
                     <div class="sales-card-heading">
                         <div>
                             <h2>Estado de pagos</h2>
-                            <p>128 ventas registradas</p>
+                            <p id="estadoPagosCantidad">0 ventas registradas</p>
                         </div>
-                        <span class="payment-donut" aria-label="86 por ciento pagadas">86%</span>
+                        <span id="estadoPagosPorcentaje" class="payment-donut" aria-label="0 por ciento pagadas">0%</span>
                     </div>
-                    <div class="payment-legend"><span><i class="legend-paid"></i>Pagadas</span><strong>110</strong>
+                    <div class="payment-legend"><span><i class="legend-paid"></i>Pagadas</span><strong id="estadoPagosPagadas">0</strong>
                     </div>
-                    <div class="payment-legend"><span><i class="legend-pending"></i>Pendientes</span><strong>18</strong>
+                    <div class="payment-legend"><span><i class="legend-pending"></i>Pendientes</span><strong id="estadoPagosPendientes">0</strong>
                     </div>
                     <div class="payment-progress"><span></span></div>
-                    <small class="payment-note">El 86% de las ventas ya está al día.</small>
+                    <small id="estadoPagosNota" class="payment-note">Aún no hay ventas registradas.</small>
                 </article>
             </section>
 

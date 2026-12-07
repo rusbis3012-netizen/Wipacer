@@ -17,6 +17,10 @@ function leerDatos(){
 
 function validarEmpleado($datos){
     $documento = $datos ['Documento'] ?? null;
+    $nombres = $datos['Nombres'] ?? null;
+    $apellidos = $datos['Apellidos'] ?? null;
+    $telefono = $datos['Telefono'] ?? "";
+    $cargo = $datos['Cargo'] ?? null;
     $fecha = $datos['FechaIngreso'] ?? null;
     $salario = $datos['Salario'] ?? null;
     $estado = $datos['Estado'] ?? null;
@@ -24,6 +28,13 @@ function validarEmpleado($datos){
     if (
         !is_string($documento) ||
         trim ($documento) === "" ||
+        !is_string($nombres) ||
+        trim($nombres) === "" ||
+        !is_string($apellidos) ||
+        trim($apellidos) === "" ||
+        !is_string($telefono) ||
+        !is_string($cargo) ||
+        trim($cargo) === "" ||
         !is_string($fecha) ||
         trim ($fecha) === "" ||
         !is_numeric($salario) ||
@@ -37,6 +48,10 @@ function validarEmpleado($datos){
 
     return [
         "Documento" => trim($documento),
+        "Nombres" => trim($nombres),
+        "Apellidos" => trim($apellidos),
+        "Telefono" => trim($telefono),
+        "Cargo" => trim($cargo),
         "FechaIngreso" => $fecha,
         "Salario" => $salario,
         "Estado" => trim($estado)
