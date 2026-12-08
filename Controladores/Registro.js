@@ -2,12 +2,16 @@ const formulario = document.getElementById("formRegistro");
 
 async function cargarEmpresas() {
     const empresaSelect = formulario.elements.IdEmpresa;
+    //busca el id empresa
     const mensaje = document.getElementById("mensajeRegistro");
+    
 
     try {
+      
         const url = new URL(formulario.action, window.location.href);
         url.searchParams.set("empresas", "1");
-
+        //solicita la lista de empresas activas al servidor
+    
         const respuesta = await fetch(url);
         const resultado = await respuesta.json();
         if (!respuesta.ok || !resultado.success) {
@@ -37,7 +41,6 @@ formulario.addEventListener("submit", async function (event) {
 
     //Lee los campos del formulario  y los convierte en un objeto
     const usuario = Object.fromEntries(new FormData(formulario).entries());
-
     botonGuardar.disabled = true; //Desabilitar el bóton mientras se procesa la solicitud.
     try {
         const respuesta = await fetch(formulario.action, {

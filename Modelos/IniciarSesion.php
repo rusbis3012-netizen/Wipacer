@@ -47,16 +47,19 @@ try {
         LIMIT 1
     ");
     $consulta->execute([':correo' => strtolower(trim($correo))]);
-    $usuario = $consulta->fetch();
-
+   
+    $usuario = $consulta->fetch();//guarda los datos recibidos en usuario 
+    
     if (!$usuario || !password_verify($contrasena, $usuario['password'])) {
         http_response_code(401);
         echo json_encode(['success' => false, 'mensaje' => 'Correo o contraseña incorrectos.']);
         exit;
     }
 
+
     session_regenerate_id(true);
     $_SESSION['rol'] = strtolower((string) $usuario['nombre_rol']);
+    // Almacena el ID del usuario y el ID de la empresa en la sesión
     $_SESSION['IdUsuario'] = (int) $usuario['id_usuario'];
     $_SESSION['IdEmpresa'] = (int) $usuario['id_empresa'];
 
@@ -64,7 +67,8 @@ try {
         'success' => true,
         'rol' => $_SESSION['rol'],
         'nombre' => $usuario['nombre_completo']
-    ], JSON_UNESCAPED_UNICODE);
+    ], JSON_UNESCAPED_UNICODE);// permite enviar caracteres especiales
+
 } catch (PDOException $error) {
     error_log($error->getMessage());
     http_response_code(500);

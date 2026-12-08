@@ -6,6 +6,7 @@ header('Content-Type: application/json; charset=utf-8');
 function responder($estado, array $respuesta)
 {
     http_response_code($estado);
+
     echo json_encode($respuesta, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 }
 
@@ -55,6 +56,8 @@ try {
     $nombreCompleto = trim($nombre . ' ' . $apellido);
     $longitudNombre = function ($valor) {
         return function_exists('mb_strlen') ? mb_strlen($valor, 'UTF-8') : strlen($valor);
+           //mb_strlen("José", "UTF-8") devuelve 4.
+           // strlen("José") devuelve 5, porque la é ocupa dos bytes en UTF-8.
     };
 
     if ($longitudNombre($nombreCompleto) > 120) {
@@ -141,12 +144,15 @@ try {
 } catch (PDOException $error) {
     error_log($error->getMessage());
     if ($error->getCode() === '23000') {
+        //23000 es codigo SQLSTATE para violación de restricción 
+        // de integridad (por ejemplo, clave duplicada)
         responder(409, ['success' => false, 'mensaje' => 'Ya existe una cuenta con ese correo.']);
         exit;
     }
 
     responder(500, ['success' => false, 'mensaje' => 'Error interno al registrar la cuenta.']);
 } catch (Throwable $error) {
+    //Permite capturar exepciones y errores 
     error_log($error->getMessage());
     responder(500, ['success' => false, 'mensaje' => 'Error interno al registrar la cuenta.']);
 }
