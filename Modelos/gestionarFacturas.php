@@ -11,6 +11,11 @@ function responder($estado, $datos)
     echo json_encode($datos, JSON_UNESCAPED_UNICODE);
 }
 
+if (!isset($_SESSION["IdUsuario"])) {
+    responder(401, ["success" => false, "mensaje" => "Debes iniciar sesión"]);
+    exit;
+}
+
 function validarIdVenta($valor)
 {
     $idVenta = filter_var($valor, FILTER_VALIDATE_INT, [
