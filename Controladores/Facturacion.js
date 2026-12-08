@@ -7,9 +7,19 @@ const mensajeFactura = document.getElementById("mensajeFactura");
 const botonCrearFactura = document.getElementById("crearFactura");
 const buscarFactura = document.getElementById("buscarFactura");
 const filtroEstadoFactura = document.getElementById("filtroEstadoFactura");
+const modalDetalleFactura = document.getElementById("modalDetalleFactura");
+const modalEditarFactura = document.getElementById("modalEditarFactura");
+const formEditarFactura = document.getElementById("formEditarFactura");
+const errorEditarFactura = document.getElementById("errorEditarFactura");
+const editarVentaFactura = document.getElementById("editarVentaFactura");
+const editarClienteFactura = document.getElementById("editarClienteFactura");
+const editarMetodoFactura = document.getElementById("editarMetodoFactura");
+const editarConceptosFactura = document.getElementById("editarConceptosFactura");
+const editarImpuestoFactura = document.getElementById("editarImpuestoFactura");
 
 let facturas = [];
 let facturaSeleccionada = null;
+let datosEdicionFactura = null;
 
 const formatoMoneda = new Intl.NumberFormat("es-CO", {
     style: "currency",
@@ -43,6 +53,194 @@ function limpiarMensaje() {
     mensajeFactura.textContent = "";
     mensajeFactura.className = "alert d-none";
 }
+
+function cerrarModalFactura(modal) {
+    modal.style.display = "none";
+}
+
+function mostrarDetalleFactura(factura) {
+    document.getElementById("detalleFacturaNumero").textContent = factura.numero_factura || "";
+    document.getElementById("detalleFacturaVenta").textContent = factura.numero_venta || "—";
+    document.getElementById("detalleFacturaFecha").textContent = formatearFecha(factura.fecha_emision);
+    document.getElementById("detalleFacturaCliente").textContent = factura.cliente || "Cliente no registrado";
+    document.getElementById("detalleFacturaTotal").textContent =
+        formatoMoneda.format(Number(factura.total) || 0);
+    document.getElementById("detalleFacturaEstado").textContent = factura.estado_dian || "—";
+    document.getElementById("detalleFacturaObservaciones").textContent = factura.observaciones || "Sin observaciones";
+    modalDetalleFactura.style.display = "flex";
+}
+
+function abrirEdicionFactura(factura) {
+    return solicitarFacturacion(
+        `${API_FACTURACION}?factura=${encodeURIComponent(factura.id_factura)}`
+    ).then(datos => {
+        datosEdicionFactura = datos;
+        const registro = datos.factura;
+        document.getElementById("editarIdFactura").value = registro.id_factura;
+        document.getElementById("editarFacturaNumero").textContent = registro.numero_factura || "";
+        document.getElementById("editarNumeroFactura").value = registro.numero_factura || "";
+        document.getElementById("editarFechaFactura").value =
+            String(registro.fecha_emision || "").slice(0, 10);
+        document.getElementById("editarEstadoFactura").value = registro.estado_dian;
+        document.getElementById("editarObservacionesFactura").value = registro.observaciones || "";
+
+        editarVentaFactura.replaceChildren();
+        datos.ventas.forEach(venta => {
+            editarVentaFactura.add(new Option(
+                `${venta.numero_venta} · ${venta.cliente} · ${formatoMoneda.format(Number(venta.total) || 0)}`,
+                venta.id_venta
+            ));
+        });
+        editarVentaFactura.value = String(registro.id_venta);
+
+        editarClienteFactura.replaceChildren();
+        datos.clientes.forEach(cliente => {
+            editarClienteFactura.add(new Option(cliente.nombre, cliente.id_cliente));
+        });
+        editarClienteFactura.value = String(registro.id_cliente);
+        editarMetodoFactura.value = registro.metodo_pago;
+        editarImpuestoFactura.value = Number(registro.impuesto || 0).toFixed(2);
+        renderizarConceptosEdicion(registro.detalles);
+        errorEditarFactura.textContent = "";
+        recalcularTotalesEdicion();
+        modalEditarFactura.style.display = "flex";
+    });
+}
+
+function renderizarConceptosEdicion(detalles) {
+    editarConceptosFactura.replaceChildren();
+    detalles.forEach(detalle => editarConceptosFactura.appendChild(crearFilaConcepto(detalle)));
+}
+
+function crearFilaConcepto(detalle = {}) {
+    const fila = document.createElement("tr");
+    fila.dataset.idDetalle = detalle.id_detalle || "";
+    fila.dataset.idServicio = detalle.id_servicio || "";
+
+    const celdaConcepto = document.createElement("td");
+    if (detalle.id_servicio) {
+        celdaConcepto.textContent = detalle.descripcion || "Servicio";
+        celdaConcepto.dataset.servicio = "true";
+    } else {
+        const selector = document.createElement("select");
+        selector.className = "form-select form-select-sm concepto-producto";
+        selector.required = true;
+        selector.add(new Option("Seleccionar producto", ""));
+        datosEdicionFactura.productos.forEach(producto => {
+            const opcion = new Option(
+                `${producto.codigo_sku} · ${producto.nombre_producto} (stock: ${producto.stock_actual})`,
+                producto.id_producto
+            );
+            opcion.dataset.precio = producto.precio_venta;
+            if (Number(producto.stock_actual) <= 0 && String(producto.id_producto) !== String(detalle.id_producto)) {
+                opcion.disabled = true;
+            }
+            selector.add(opcion);
+        });
+
+        if (detalle.id_producto && !Array.from(selector.options).some(
+            opcion => opcion.value === String(detalle.id_producto)
+        )) {
+            const opcionActual = new Option(
+                `${detalle.codigo || ""} · ${detalle.descripcion || "Producto actual"} (stock: ${detalle.stock ?? 0})`,
+                detalle.id_producto
+            );
+            opcionActual.dataset.precio = detalle.precio_unitario || 0;
+            selector.add(opcionActual);
+        }
+        selector.value = detalle.id_producto ? String(detalle.id_producto) : "";
+        const seleccion = selector.options[selector.selectedIndex];
+        if (seleccion && detalle.precio_unitario !== undefined) {
+            seleccion.dataset.precio = detalle.precio_unitario;
+        }
+        selector.addEventListener("change", () => {
+            const actual = selector.options[selector.selectedIndex];
+            fila.querySelector(".concepto-precio").value = Number(actual?.dataset.precio || 0).toFixed(2);
+            recalcularTotalesEdicion();
+        });
+        celdaConcepto.appendChild(selector);
+    }
+
+    const celdaCantidad = document.createElement("td");
+    const cantidad = document.createElement("input");
+    cantidad.type = "number";
+    cantidad.min = "1";
+    cantidad.step = "1";
+    cantidad.required = true;
+    cantidad.className = "form-control form-control-sm concepto-cantidad";
+    cantidad.value = detalle.cantidad || 1;
+    cantidad.addEventListener("input", recalcularTotalesEdicion);
+    celdaCantidad.appendChild(cantidad);
+
+    const celdaPrecio = document.createElement("td");
+    const precio = document.createElement("input");
+    precio.type = "number";
+    precio.min = "0";
+    precio.step = "0.01";
+    precio.required = true;
+    precio.className = "form-control form-control-sm concepto-precio";
+    precio.value = Number(detalle.precio_unitario || 0).toFixed(2);
+    precio.addEventListener("input", recalcularTotalesEdicion);
+    celdaPrecio.appendChild(precio);
+
+    const celdaSubtotal = document.createElement("td");
+    celdaSubtotal.className = "text-end fw-semibold concepto-subtotal";
+
+    const celdaEliminar = document.createElement("td");
+    const eliminar = document.createElement("button");
+    eliminar.type = "button";
+    eliminar.className = "btn btn-sm btn-outline-danger";
+    eliminar.setAttribute("aria-label", "Eliminar concepto");
+    eliminar.innerHTML = '<i class="bi bi-trash" aria-hidden="true"></i>';
+    eliminar.addEventListener("click", () => {
+        fila.remove();
+        recalcularTotalesEdicion();
+    });
+    celdaEliminar.appendChild(eliminar);
+
+    fila.append(celdaConcepto, celdaCantidad, celdaPrecio, celdaSubtotal, celdaEliminar);
+    return fila;
+}
+
+function recalcularTotalesEdicion() {
+    let subtotal = 0;
+    editarConceptosFactura.querySelectorAll("tr").forEach(fila => {
+        const cantidad = Number(fila.querySelector(".concepto-cantidad").value || 0);
+        const precio = Number(fila.querySelector(".concepto-precio").value || 0);
+        const subtotalLinea = cantidad * precio;
+        subtotal += subtotalLinea;
+        fila.querySelector(".concepto-subtotal").textContent =
+            formatoMoneda.format(Number.isFinite(subtotalLinea) ? subtotalLinea : 0);
+    });
+    const impuesto = Number(editarImpuestoFactura.value || 0);
+    document.getElementById("editarSubtotalFactura").value = formatoMoneda.format(subtotal);
+    document.getElementById("editarTotalFactura").value = formatoMoneda.format(subtotal + impuesto);
+}
+
+document.getElementById("agregarConceptoFactura").addEventListener("click", () => {
+    editarConceptosFactura.appendChild(crearFilaConcepto());
+});
+
+editarImpuestoFactura.addEventListener("input", recalcularTotalesEdicion);
+
+editarVentaFactura.addEventListener("change", async () => {
+    if (!editarVentaFactura.value) return;
+    errorEditarFactura.textContent = "";
+    renderizarConceptosEdicion([]);
+    try {
+        const resultado = await solicitarFacturacion(
+            `${API_FACTURACION}?venta=${encodeURIComponent(editarVentaFactura.value)}`
+        );
+        const venta = resultado.venta;
+        editarClienteFactura.value = String(venta.id_cliente || "");
+        editarMetodoFactura.value = venta.metodo_pago;
+        editarImpuestoFactura.value = Number(venta.impuesto || 0).toFixed(2);
+        renderizarConceptosEdicion(venta.detalles || []);
+        recalcularTotalesEdicion();
+    } catch (error) {
+        errorEditarFactura.textContent = error.message;
+    }
+});
 
 function formatearFecha(fecha) {
     if (!fecha) return "—";
@@ -187,6 +385,30 @@ function mostrarFacturas() {
         fila.appendChild(celdaEstado);
 
         const acciones = document.createElement("td");
+        const ver = document.createElement("button");
+        ver.type = "button";
+        ver.className = "btn btn-sm btn-outline-secondary me-1";
+        ver.dataset.accion = "ver";
+        ver.dataset.idFactura = factura.id_factura;
+        ver.textContent = "Ver";
+        acciones.appendChild(ver);
+
+        const editar = document.createElement("button");
+        editar.type = "button";
+        editar.className = "btn btn-sm btn-outline-warning me-1";
+        editar.dataset.accion = "editar";
+        editar.dataset.idFactura = factura.id_factura;
+        editar.textContent = "Editar";
+        acciones.appendChild(editar);
+
+        const eliminar = document.createElement("button");
+        eliminar.type = "button";
+        eliminar.className = "btn btn-sm btn-outline-danger me-1";
+        eliminar.dataset.accion = "eliminar";
+        eliminar.dataset.idFactura = factura.id_factura;
+        eliminar.textContent = "Eliminar";
+        acciones.appendChild(eliminar);
+
         const imprimir = document.createElement("button");
         imprimir.type = "button";
         imprimir.className = "btn btn-sm btn-outline-primary";
@@ -333,7 +555,93 @@ tablaFacturas.addEventListener("click", async event => {
     if (!boton) return;
 
     const factura = facturas.find(item => String(item.id_factura) === boton.dataset.idFactura);
-    if (factura) await imprimirFactura(factura);
+    if (!factura) return;
+
+    if (boton.dataset.accion === "ver") {
+        mostrarDetalleFactura(factura);
+        return;
+    }
+
+    if (boton.dataset.accion === "editar") {
+        try {
+            await abrirEdicionFactura(factura);
+        } catch (error) {
+            mostrarMensaje(error.message);
+        }
+        return;
+    }
+
+    if (boton.dataset.accion === "eliminar") {
+        if (!window.confirm(`¿Eliminar la factura ${factura.numero_factura}?`)) return;
+        try {
+            const resultado = await solicitarFacturacion(API_FACTURACION, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ accion: "eliminar", id_factura: factura.id_factura })
+            });
+            await cargarFacturacion();
+            mostrarMensaje(resultado.mensaje, "success");
+        } catch (error) {
+            mostrarMensaje(error.message);
+        }
+        return;
+    }
+
+    await imprimirFactura(factura);
+});
+
+formEditarFactura.addEventListener("submit", async event => {
+    event.preventDefault();
+    errorEditarFactura.textContent = "";
+    const botonGuardar = formEditarFactura.querySelector('button[type="submit"]');
+    botonGuardar.disabled = true;
+    try {
+        const resultado = await solicitarFacturacion(API_FACTURACION, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                accion: "editar_completa",
+                id_factura: document.getElementById("editarIdFactura").value,
+                numero_factura: document.getElementById("editarNumeroFactura").value.trim(),
+                fecha_emision: document.getElementById("editarFechaFactura").value,
+                id_venta: editarVentaFactura.value,
+                id_cliente: editarClienteFactura.value,
+                metodo_pago: editarMetodoFactura.value,
+                impuesto: editarImpuestoFactura.value,
+                detalles: Array.from(editarConceptosFactura.querySelectorAll("tr")).map(fila => ({
+                    id_detalle: fila.dataset.idDetalle || null,
+                    id_producto: fila.querySelector(".concepto-producto")?.value || null,
+                    id_servicio: fila.dataset.idServicio || null,
+                    cantidad: fila.querySelector(".concepto-cantidad").value,
+                    precio_unitario: fila.querySelector(".concepto-precio").value
+                })),
+                observaciones: document.getElementById("editarObservacionesFactura").value.trim(),
+                estado_dian: document.getElementById("editarEstadoFactura").value
+            })
+        });
+        cerrarModalFactura(modalEditarFactura);
+        await cargarFacturacion();
+        mostrarMensaje(resultado.mensaje, "success");
+    } catch (error) {
+        errorEditarFactura.textContent = error.message;
+    } finally {
+        botonGuardar.disabled = false;
+    }
+});
+
+document.querySelectorAll("[data-cerrar-modal-factura]").forEach(boton => {
+    boton.addEventListener("click", () => {
+        const modal = boton.dataset.cerrarModalFactura === "editar"
+            ? modalEditarFactura
+            : modalDetalleFactura;
+        cerrarModalFactura(modal);
+    });
+});
+
+[modalDetalleFactura, modalEditarFactura].forEach(modal => {
+    modal.addEventListener("click", event => {
+        if (event.target === modal) cerrarModalFactura(modal);
+    });
 });
 
 limpiarDetalle();

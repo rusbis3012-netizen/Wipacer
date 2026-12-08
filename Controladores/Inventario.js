@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let productos = [];
     let bodegas = [];
     let filtroActual = "todos";
+    let productoEnEdicion = null;
 
     function dinero(valor) {
         return Number(valor || 0).toLocaleString("es-CO", {
@@ -136,6 +137,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const accion = document.createElement("td");
             accion.className = "px-5 py-4 text-right";
+            const contenedorAcciones = document.createElement("div");
+            contenedorAcciones.className = "flex justify-end gap-1";
+
+            const crearAccion = (icono, titulo, clase, accionNombre) => {
+                const boton = document.createElement("button");
+                boton.type = "button";
+                boton.className = clase;
+                boton.dataset.accion = accionNombre;
+                boton.dataset.producto = producto.id_producto;
+                boton.title = titulo;
+                boton.setAttribute("aria-label", `${titulo}: ${producto.nombre_producto}`);
+                boton.innerHTML = `<i class="bi ${icono}" aria-hidden="true"></i>`;
+                return boton;
+            };
+
+            contenedorAcciones.appendChild(crearAccion(
+                "bi-eye",
+                "Ver producto",
+                "p-2 rounded-lg text-slate-400 hover:text-[#243B53] hover:bg-slate-100",
+                "ver"
+            ));
+            contenedorAcciones.appendChild(crearAccion(
+                "bi-pencil-square",
+                "Editar producto",
+                "p-2 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50",
+                "editar"
+            ));
+            contenedorAcciones.appendChild(crearAccion(
+                "bi-trash",
+                "Eliminar producto",
+                "p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50",
+                "eliminar"
+            ));
+
             const botonAjustar = document.createElement("button");
             botonAjustar.type = "button";
             botonAjustar.dataset.producto = producto.id_producto;
@@ -143,7 +178,8 @@ document.addEventListener("DOMContentLoaded", () => {
             botonAjustar.title = "Ajustar stock";
             botonAjustar.setAttribute("aria-label", `Ajustar stock de ${producto.nombre_producto}`);
             botonAjustar.innerHTML = '<i class="bi bi-arrow-left-right" aria-hidden="true"></i>';
-            accion.appendChild(botonAjustar);
+            contenedorAcciones.appendChild(botonAjustar);
+            accion.appendChild(contenedorAcciones);
             fila.appendChild(accion);
 
             inventarioTabla.appendChild(fila);
@@ -222,6 +258,9 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("abrirModalProducto").addEventListener("click", () => {
         mensajeErrorProducto.textContent = "";
         mensajeErrorProducto.classList.add("hidden");
+        productoEnEdicion = null;
+        formularioProducto.reset();
+        document.getElementById("createProductTitle").textContent = "Agregar producto";
         abrirModal(modalProducto);
     });
     document.getElementById("cerrarModalProducto").addEventListener("click", () => cerrarModal(modalProducto));
@@ -258,8 +297,55 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("searchInput").addEventListener("input", renderizarProductos);
     inventarioTabla.addEventListener("click", evento => {
-        const boton = evento.target.closest("button[data-producto]");
+        const boton = evento.target.closest("button[data-accion], button[data-producto]");
         if (!boton) return;
+        if (boton.dataset.accion) {
+            const producto = productos.find(item => String(item.id_producto) === String(boton.dataset.producto));
+            if (!producto) return;
+
+            if (boton.dataset.accion === "ver") {
+                alert(
+                    `Producto: ${producto.nombre_producto}\n` +
+                    `Código: ${producto.codigo_sku}\n` +
+                    `Bodega: ${producto.nombre_bodega}\n` +
+                    `Stock: ${producto.stock_actual}\n` +
+                    `Precio venta: ${dinero(producto.precio_venta)}`
+                );
+                return;
+            }
+
+            if (boton.dataset.accion === "editar") {
+                productoEnEdicion = String(producto.id_producto);
+                document.getElementById("createProductTitle").textContent = "Editar producto";
+                formularioProducto.elements.codigo_sku.value = producto.codigo_sku || "";
+                formularioProducto.elements.nombre_producto.value = producto.nombre_producto || "";
+                formularioProducto.elements.categoria.value = producto.categoria || "";
+                formularioProducto.elements.id_bodega.value = producto.id_bodega || "";
+                formularioProducto.elements.precio_compra.value = producto.precio_compra || 0;
+                formularioProducto.elements.precio_venta.value = producto.precio_venta || 0;
+                formularioProducto.elements.stock_actual.value = producto.stock_actual || 0;
+                formularioProducto.elements.stock_minimo.value = producto.stock_minimo || 0;
+                formularioProducto.elements.descripcion.value = producto.descripcion || "";
+                abrirModal(modalProducto);
+                return;
+            }
+
+            if (boton.dataset.accion === "eliminar") {
+                if (!window.confirm(`¿Eliminar el producto ${producto.nombre_producto}?`)) return;
+                solicitar(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ accion: "eliminar", id_producto: producto.id_producto })
+                })
+                    .then(async resultado => {
+                        await cargarInventario();
+                        showToast(resultado.mensaje);
+                    })
+                    .catch(error => alert(error.message));
+                return;
+            }
+        }
+
         selectorProductoAjuste.value = boton.dataset.producto;
         formularioAjuste.reset();
         selectorProductoAjuste.value = boton.dataset.producto;
@@ -278,9 +364,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const resultado = await solicitar(API_URL, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...datos, accion: "crear" })
+                body: JSON.stringify({
+                    ...datos,
+                    accion: productoEnEdicion ? "editar" : "crear",
+                    id_producto: productoEnEdicion
+                })
             });
             formularioProducto.reset();
+            productoEnEdicion = null;
             cerrarModal(modalProducto);
             await cargarInventario();
             showToast(resultado.mensaje);

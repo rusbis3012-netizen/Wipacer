@@ -1,6 +1,7 @@
 const API_DOCUMENTACION = "../Modelos/Documentacion.php";
 let documentos = [];
 let resumenDocumentacion = { total: 0, porRenovar: 0, vigentes: 0, operativos: 0 };
+let documentoEnEdicion = null;
 
 document.addEventListener("DOMContentLoaded", () => {
     establecerFechaPorDefecto();
@@ -38,6 +39,13 @@ function establecerFechaPorDefecto() {
 }
 
 function enlazarEventos() {
+    document.querySelectorAll('[data-bs-target="#modalNuevoDocumento"]').forEach(boton => {
+        boton.addEventListener("click", () => {
+            documentoEnEdicion = null;
+            document.getElementById("formNuevoDocumento").reset();
+            establecerFechaPorDefecto();
+        });
+    });
     document.getElementById("inputBuscarDoc").addEventListener("input", renderizarTabla);
     document.getElementById("filtroCategoria").addEventListener("change", renderizarTabla);
     document.getElementById("filtroEstado").addEventListener("change", renderizarTabla);
@@ -50,7 +58,8 @@ function enlazarEventos() {
 
         const formulario = new FormData(event.currentTarget);
         const datos = Object.fromEntries(formulario.entries());
-        datos.accion = "crear";
+        datos.accion = documentoEnEdicion ? "editar" : "crear";
+        if (documentoEnEdicion) datos.id = documentoEnEdicion;
 
         try {
             const respuesta = await fetch(API_DOCUMENTACION, {
@@ -64,6 +73,7 @@ function enlazarEventos() {
             }
 
             event.currentTarget.reset();
+            documentoEnEdicion = null;
             establecerFechaPorDefecto();
             bootstrap.Modal.getInstance(document.getElementById("modalNuevoDocumento"))?.hide();
             await cargarDocumentos();
@@ -83,6 +93,18 @@ function enlazarEventos() {
 
         if (boton.dataset.accion === "ver") {
             verDetalle(documento);
+            return;
+        }
+        if (boton.dataset.accion === "editar") {
+            documentoEnEdicion = documento.id;
+            document.getElementById("docTitulo").value = documento.titulo || "";
+            document.getElementById("docCategoria").value = documento.categoria || "";
+            document.getElementById("docResponsable").value = documento.responsable || "";
+            document.getElementById("docEmision").value = documento.fechaEmision || "";
+            document.getElementById("docVencimiento").value = documento.fechaVencimiento || "";
+            document.getElementById("docEstado").value = documento.estado || "Vigente";
+            document.getElementById("docNotas").value = documento.notas || "";
+            bootstrap.Modal.getOrCreateInstance(document.getElementById("modalNuevoDocumento")).show();
             return;
         }
         if (boton.dataset.accion !== "eliminar" ||
@@ -182,6 +204,9 @@ function renderizarTabla() {
             <td class="text-end">
                 <button class="btn btn-sm btn-outline-primary me-1" data-accion="ver" data-id="${Number(documento.id)}" title="Ver detalle">
                     <i class="bi bi-eye"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning me-1" data-accion="editar" data-id="${Number(documento.id)}" title="Editar">
+                    <i class="bi bi-pencil-square"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-danger" data-accion="eliminar" data-id="${Number(documento.id)}" title="Eliminar">
                     <i class="bi bi-trash"></i>

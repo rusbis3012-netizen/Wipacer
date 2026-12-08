@@ -248,6 +248,29 @@
 
             </div>
 
+            <div class="dash-panel mb-4">
+                <div class="panel-header d-flex justify-content-between align-items-center gap-3 mb-3">
+                    <div>
+                        <h2 class="panel-title mb-0">Listado de bodegas</h2>
+                        <small class="text-muted">Consulta, edición y eliminación de bodegas registradas</small>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table dash-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Bodega</th>
+                                <th>Dirección</th>
+                                <th>Responsable</th>
+                                <th>Estado</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaBodegasBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
             <div class="dash-panel" id="inventario">
                 <div class="panel-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
                     <div class="d-flex align-items-center gap-2">
@@ -299,6 +322,21 @@
             </div>
 
         </main>
+    </div>
+
+    <div class="modal fade" id="modalDetalleBodega" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Detalle de bodega</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body" id="detalleContenidoBodega"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="modal fade" id="modalNuevaBodega" tabindex="-1" aria-hidden="true">

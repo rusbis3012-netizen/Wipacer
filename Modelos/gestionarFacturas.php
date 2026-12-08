@@ -34,6 +34,19 @@ try {
     $metodo = $_SERVER["REQUEST_METHOD"] ?? "GET";
 
     if ($metodo === "GET") {
+        if (isset($_GET["factura"])) {
+            $idFactura = filter_var($_GET["factura"], FILTER_VALIDATE_INT, [
+                "options" => ["min_range" => 1]
+            ]);
+            if ($idFactura === false) {
+                throw new InvalidArgumentException("La factura seleccionada no es válida");
+            }
+            responder(200, array_merge(
+                ["success" => true],
+                $facturacion->obtenerFacturaParaEditar($idFactura)
+            ));
+            exit;
+        }
         if (isset($_GET["venta"])) {
             $venta = $facturacion->obtenerDetalleVenta(validarIdVenta($_GET["venta"]));
             responder(200, ["success" => true, "venta" => $venta]);
@@ -55,6 +68,42 @@ try {
     $datos = json_decode(file_get_contents("php://input"), true);
     if (!is_array($datos)) {
         responder(400, ["success" => false, "mensaje" => "La solicitud no contiene datos válidos"]);
+        exit;
+    }
+
+    $accion = $datos["accion"] ?? "crear";
+    if ($accion === "editar_completa") {
+        $idFactura = filter_var($datos["id_factura"] ?? null, FILTER_VALIDATE_INT, [
+            "options" => ["min_range" => 1]
+        ]);
+        if ($idFactura === false) {
+            throw new InvalidArgumentException("La factura seleccionada no es válida");
+        }
+        $facturacion->actualizarFacturaCompleta(
+            $idFactura,
+            $datos,
+            $_SESSION["IdUsuario"] ?? null
+        );
+        responder(200, ["success" => true, "mensaje" => "Factura y venta actualizadas correctamente"]);
+        exit;
+    }
+    if ($accion === "editar") {
+        $idFactura = filter_var($datos["id_factura"] ?? null, FILTER_VALIDATE_INT);
+        $observaciones = $datos["observaciones"] ?? "";
+        $estado = $datos["estado_dian"] ?? "";
+        if ($idFactura === false) throw new InvalidArgumentException("La factura seleccionada no es válida");
+        if (!is_string($observaciones) || mb_strlen($observaciones) > 2000) {
+            throw new InvalidArgumentException("Las observaciones no son válidas");
+        }
+        $facturacion->editarFactura($idFactura, trim($observaciones), $estado);
+        responder(200, ["success" => true, "mensaje" => "Factura actualizada correctamente"]);
+        exit;
+    }
+    if ($accion === "eliminar") {
+        $idFactura = filter_var($datos["id_factura"] ?? null, FILTER_VALIDATE_INT);
+        if ($idFactura === false) throw new InvalidArgumentException("La factura seleccionada no es válida");
+        $facturacion->eliminarFactura($idFactura);
+        responder(200, ["success" => true, "mensaje" => "Factura eliminada correctamente"]);
         exit;
     }
 

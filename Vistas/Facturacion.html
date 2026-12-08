@@ -216,6 +216,127 @@
         </main>
     </div>
 
+    <div id="modalDetalleFactura" class="facturacion-modal-overlay" role="dialog" aria-modal="true"
+        aria-labelledby="modalDetalleFacturaTitulo">
+        <section class="facturacion-modal-card">
+            <header class="d-flex justify-content-between align-items-start gap-3 mb-4">
+                <div>
+                    <h2 id="modalDetalleFacturaTitulo" class="h5 mb-1">Detalle de factura</h2>
+                    <p id="detalleFacturaNumero" class="text-muted mb-0"></p>
+                </div>
+                <button type="button" class="btn-close" data-cerrar-modal-factura="detalle"
+                    aria-label="Cerrar"></button>
+            </header>
+            <div class="row g-3">
+                <div class="col-sm-6"><span class="factura-detalle-label">Venta</span><strong id="detalleFacturaVenta"></strong></div>
+                <div class="col-sm-6"><span class="factura-detalle-label">Fecha de emisión</span><strong id="detalleFacturaFecha"></strong></div>
+                <div class="col-sm-6"><span class="factura-detalle-label">Cliente</span><strong id="detalleFacturaCliente"></strong></div>
+                <div class="col-sm-6"><span class="factura-detalle-label">Total</span><strong id="detalleFacturaTotal"></strong></div>
+                <div class="col-sm-6"><span class="factura-detalle-label">Estado</span><strong id="detalleFacturaEstado"></strong></div>
+                <div class="col-12"><span class="factura-detalle-label">Observaciones</span><p id="detalleFacturaObservaciones" class="mb-0"></p></div>
+            </div>
+            <footer class="d-flex justify-content-end mt-4">
+                <button type="button" class="btn btn-light border" data-cerrar-modal-factura="detalle">Cerrar</button>
+            </footer>
+        </section>
+    </div>
+
+    <div id="modalEditarFactura" class="facturacion-modal-overlay" role="dialog" aria-modal="true"
+        aria-labelledby="modalEditarFacturaTitulo">
+        <section class="facturacion-modal-card factura-edicion-ancha">
+            <header class="d-flex justify-content-between align-items-start gap-3 mb-4">
+                <div>
+                    <h2 id="modalEditarFacturaTitulo" class="h5 mb-1">Editar factura</h2>
+                    <p id="editarFacturaNumero" class="text-muted mb-0"></p>
+                </div>
+                <button type="button" class="btn-close" data-cerrar-modal-factura="editar"
+                    aria-label="Cerrar"></button>
+            </header>
+            <form id="formEditarFactura">
+                <input type="hidden" id="editarIdFactura">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label" for="editarNumeroFactura">Número de factura</label>
+                        <input id="editarNumeroFactura" class="form-control" maxlength="50" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="editarFechaFactura">Fecha de emisión</label>
+                        <input id="editarFechaFactura" type="date" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="editarEstadoFactura">Estado</label>
+                        <select id="editarEstadoFactura" class="form-select" required>
+                            <option value="Emitida">Emitida</option>
+                            <option value="Anulada">Anulada</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="editarVentaFactura">Venta asociada</label>
+                        <select id="editarVentaFactura" class="form-select" required></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="editarClienteFactura">Cliente</label>
+                        <select id="editarClienteFactura" class="form-select" required></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="editarMetodoFactura">Método de pago</label>
+                        <select id="editarMetodoFactura" class="form-select" required>
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Transferencia">Transferencia</option>
+                            <option value="Tarjeta">Tarjeta</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <h3 class="h6 mb-0">Conceptos y productos</h3>
+                    <button id="agregarConceptoFactura" type="button" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Agregar producto
+                    </button>
+                </div>
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>Concepto</th>
+                                <th style="width: 110px;">Cantidad</th>
+                                <th style="width: 160px;">Precio unitario</th>
+                                <th style="width: 140px;" class="text-end">Subtotal</th>
+                                <th style="width: 50px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="editarConceptosFactura"></tbody>
+                    </table>
+                </div>
+
+                <div class="row justify-content-end g-3 mb-3">
+                    <div class="col-sm-4">
+                        <label class="form-label" for="editarSubtotalFactura">Subtotal</label>
+                        <input id="editarSubtotalFactura" class="form-control" readonly>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label" for="editarImpuestoFactura">Impuestos</label>
+                        <input id="editarImpuestoFactura" type="number" min="0" step="0.01" class="form-control" required>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label" for="editarTotalFactura">Total</label>
+                        <input id="editarTotalFactura" class="form-control fw-bold" readonly>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="editarObservacionesFactura">Observaciones</label>
+                    <textarea id="editarObservacionesFactura" class="form-control" rows="4" maxlength="2000"></textarea>
+                </div>
+                <p id="errorEditarFactura" class="text-danger small" role="alert"></p>
+                <footer class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-light border" data-cerrar-modal-factura="editar">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                </footer>
+            </form>
+        </section>
+    </div>
+
     <script src="../Controladores/Facturacion.js"></script>
 </body>
 
