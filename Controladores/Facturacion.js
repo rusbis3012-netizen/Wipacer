@@ -18,17 +18,22 @@ const editarConceptosFactura = document.getElementById("editarConceptosFactura")
 const editarImpuestoFactura = document.getElementById("editarImpuestoFactura");
 
 let facturas = [];
+// Variable para almacenar la factura seleccionada al crear una nueva factura
 let facturaSeleccionada = null;
+// Variable para almacenar los datos de la factura que se está editando
 let datosEdicionFactura = null;
+// Formateador de moneda para pesos colombianos
 
 const formatoMoneda = new Intl.NumberFormat("es-CO", {
+    // Formatea el número como moneda en pesos colombianos
     style: "currency",
     currency: "COP",
     maximumFractionDigits: 0
 });
+// Función para solicitar datos al servidor y manejar errores
+async function solicitarFacturacion(opciones = {}, consulta = "") {
+    const respuesta = await fetch(`${API_FACTURACION}${consulta}`, opciones);
 
-async function solicitarFacturacion(url, opciones = {}) {
-    const respuesta = await fetch(url, opciones);
     let resultado;
 
     try {
@@ -44,20 +49,24 @@ async function solicitarFacturacion(url, opciones = {}) {
     return resultado;
 }
 
+// Muestra un aviso de éxito o error en la pantalla.
 function mostrarMensaje(texto, tipo = "danger") {
     mensajeFactura.textContent = texto;
     mensajeFactura.className = `alert alert-${tipo}`;
 }
 
+// Oculta el aviso actual y limpia su texto.
 function limpiarMensaje() {
     mensajeFactura.textContent = "";
     mensajeFactura.className = "alert d-none";
 }
 
+// Cierra el modal recibido.
 function cerrarModalFactura(modal) {
     modal.style.display = "none";
 }
 
+// Rellena y abre el modal con los datos de una factura.
 function mostrarDetalleFactura(factura) {
     document.getElementById("detalleFacturaNumero").textContent = factura.numero_factura || "";
     document.getElementById("detalleFacturaVenta").textContent = factura.numero_venta || "—";
@@ -70,9 +79,11 @@ function mostrarDetalleFactura(factura) {
     modalDetalleFactura.style.display = "flex";
 }
 
+// Solicita al servidor los datos completos y abre el formulario de edición.
 function abrirEdicionFactura(factura) {
     return solicitarFacturacion(
-        `${API_FACTURACION}?factura=${encodeURIComponent(factura.id_factura)}`
+        {},
+        `?factura=${encodeURIComponent(factura.id_factura)}`
     ).then(datos => {
         datosEdicionFactura = datos;
         const registro = datos.factura;
@@ -106,12 +117,13 @@ function abrirEdicionFactura(factura) {
         modalEditarFactura.style.display = "flex";
     });
 }
-
+// Renderiza los conceptos de la factura en el formulario de edición
 function renderizarConceptosEdicion(detalles) {
     editarConceptosFactura.replaceChildren();
     detalles.forEach(detalle => editarConceptosFactura.appendChild(crearFilaConcepto(detalle)));
 }
 
+// Crea una fila editable para un producto o servicio de la factura.
 function crearFilaConcepto(detalle = {}) {
     const fila = document.createElement("tr");
     fila.dataset.idDetalle = detalle.id_detalle || "";
@@ -202,6 +214,7 @@ function crearFilaConcepto(detalle = {}) {
     return fila;
 }
 
+// Recalcula subtotales y total cuando cambian cantidades, precios o impuestos.
 function recalcularTotalesEdicion() {
     let subtotal = 0;
     editarConceptosFactura.querySelectorAll("tr").forEach(fila => {
@@ -217,19 +230,23 @@ function recalcularTotalesEdicion() {
     document.getElementById("editarTotalFactura").value = formatoMoneda.format(subtotal + impuesto);
 }
 
+// Agrega una fila vacía para incluir otro concepto en la factura.
 document.getElementById("agregarConceptoFactura").addEventListener("click", () => {
     editarConceptosFactura.appendChild(crearFilaConcepto());
 });
 
+// Actualiza los totales al modificar el impuesto.
 editarImpuestoFactura.addEventListener("input", recalcularTotalesEdicion);
 
+// Al cambiar la venta asociada, carga sus datos para sincronizar cliente, pago y conceptos.
 editarVentaFactura.addEventListener("change", async () => {
     if (!editarVentaFactura.value) return;
     errorEditarFactura.textContent = "";
     renderizarConceptosEdicion([]);
     try {
         const resultado = await solicitarFacturacion(
-            `${API_FACTURACION}?venta=${encodeURIComponent(editarVentaFactura.value)}`
+            {},
+            `?venta=${encodeURIComponent(editarVentaFactura.value)}`
         );
         const venta = resultado.venta;
         editarClienteFactura.value = String(venta.id_cliente || "");
@@ -242,6 +259,7 @@ editarVentaFactura.addEventListener("change", async () => {
     }
 });
 
+// Convierte una fecha recibida del servidor al formato local de Colombia.
 function formatearFecha(fecha) {
     if (!fecha) return "—";
     const normalizada = String(fecha).replace(" ", "T");
@@ -251,6 +269,7 @@ function formatearFecha(fecha) {
         : valor.toLocaleDateString("es-CO");
 }
 
+// Crea una celda de tabla usando texto y, opcionalmente, una clase CSS.
 function agregarCelda(fila, valor, clase = "") {
     const celda = document.createElement("td");
     celda.textContent = valor ?? "";
@@ -259,6 +278,7 @@ function agregarCelda(fila, valor, clase = "") {
     return celda;
 }
 
+// Dibuja en la pantalla los productos o servicios de la venta seleccionada.
 function mostrarConceptos(detalles) {
     tablaProductos.replaceChildren();
 
@@ -286,6 +306,7 @@ function mostrarConceptos(detalles) {
     });
 }
 
+// Actualiza los valores de subtotal, impuesto y total de la venta.
 function mostrarTotales(venta) {
     document.getElementById("subtotalFactura").textContent =
         formatoMoneda.format(Number(venta.subtotal) || 0);
@@ -295,6 +316,7 @@ function mostrarTotales(venta) {
         formatoMoneda.format(Number(venta.total) || 0);
 }
 
+// Restablece el panel de venta antes de elegir otra o después de emitir una factura.
 function limpiarDetalle() {
     facturaSeleccionada = null;
     document.getElementById("clienteFactura").textContent = "Selecciona una venta";
@@ -302,22 +324,25 @@ function limpiarDetalle() {
     document.getElementById("metodoPagoFactura").textContent = "—";
     document.getElementById("referenciaVenta").textContent =
         "Selecciona una venta para ver sus conceptos.";
-    mostrarConceptos([]);
-    document.getElementById("subtotalFactura").textContent = formatoMoneda.format(0);
+    mostrarConceptos([]);// Limpia la tabla de conceptos
+    document.getElementById("subtotalFactura").textContent = formatoMoneda.format(0); // Limpia el subtotal
     document.getElementById("ivaFactura").textContent = formatoMoneda.format(0);
     document.getElementById("granTotalFactura").textContent = formatoMoneda.format(0);
-    botonCrearFactura.disabled = true;
+    botonCrearFactura.disabled = true; // Deshabilita el botón de crear factura hasta que se seleccione una venta válida
 }
 
+// Obtiene del servidor el cliente, los conceptos y los totales de una venta.
 async function cargarDetalleVenta(idVenta) {
-    limpiarMensaje();
-    limpiarDetalle();
-    if (!idVenta) return;
+    limpiarMensaje(); // Limpia cualquier mensaje previo
+    limpiarDetalle(); // Limpia el detalle de la venta antes de cargar uno nuevo
+    if (!idVenta) return; // Si no hay venta seleccionada, no hace nada
 
-    ventaFactura.disabled = true;
+    ventaFactura.disabled = true; // Deshabilita el selector de ventas mientras se cargan los datos
     try {
-        const url = `${API_FACTURACION}?venta=${encodeURIComponent(idVenta)}`;
-        const resultado = await solicitarFacturacion(url);
+        const resultado = await solicitarFacturacion(
+            {},
+            `?venta=${encodeURIComponent(idVenta)}` // Agrega el parámetro de consulta para obtener los datos de la venta seleccionada
+        );
         const venta = resultado.venta;
 
         facturaSeleccionada = venta;
@@ -341,6 +366,7 @@ async function cargarDetalleVenta(idVenta) {
     }
 }
 
+// Filtra las facturas cargadas y vuelve a dibujar su tabla con acciones disponibles.
 function mostrarFacturas() {
     const texto = buscarFactura.value.trim().toLocaleLowerCase("es");
     const estadoSeleccionado = filtroEstadoFactura.value;
@@ -421,27 +447,28 @@ function mostrarFacturas() {
     });
 }
 
+// Carga las ventas pendientes de facturar y el historial de facturas.
 async function cargarFacturacion() {
-    ventaFactura.disabled = true;
+    ventaFactura.disabled = true;// Deshabilita el selector de ventas mientras se cargan los datos
     try {
-        const resultado = await solicitarFacturacion(API_FACTURACION);
-        const ventas = resultado.ventasDisponibles || [];
-        facturas = resultado.facturas || [];
+        const resultado = await solicitarFacturacion();
+        const ventas = resultado.ventasDisponibles || []; 
+        facturas = resultado.facturas || []; 
 
-        ventaFactura.replaceChildren(new Option("Seleccionar venta", ""));
-        ventas.forEach(venta => {
+        ventaFactura.replaceChildren(new Option("Seleccionar venta", "")); // Agrega la opción inicial para seleccionar una venta
+        ventas.forEach(venta => { //recorre las ventas pendientes de facturar y crea una opción para cada una
             const opcion = new Option(
                 `${venta.numero_venta} · ${venta.cliente} · ${formatoMoneda.format(Number(venta.total) || 0)}`,
                 venta.id_venta
-            );
-            ventaFactura.add(opcion);
+            ); // Crea una opción para cada venta pendiente de facturar
+            ventaFactura.add(opcion);// Agrega la opción al selector de ventas
         });
 
         if (!ventas.length) {
-            ventaFactura.options[0].textContent = "No hay ventas pendientes de facturar";
+            ventaFactura.options[0].textContent = "No hay ventas pendientes de facturar"; 
         }
 
-        mostrarFacturas();
+        mostrarFacturas();// Muestra las facturas cargadas en la tabla
     } catch (error) {
         console.error(error);
         ventaFactura.replaceChildren(new Option("No se pudieron cargar las ventas", ""));
@@ -451,6 +478,7 @@ async function cargarFacturacion() {
     }
 }
 
+// Escapa caracteres especiales antes de insertar datos en el documento de impresión.
 function escaparHTML(valor) {
     return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
         "&": "&amp;",
@@ -461,6 +489,7 @@ function escaparHTML(valor) {
     })[caracter]);
 }
 
+// Genera una versión imprimible de la factura usando los datos actuales de la venta.
 async function imprimirFactura(factura) {
     const ventana = window.open("", "_blank");
     if (!ventana) {
@@ -469,8 +498,11 @@ async function imprimirFactura(factura) {
     }
 
     try {
-        const url = `${API_FACTURACION}?venta=${encodeURIComponent(factura.id_venta)}`;
-        const resultado = await solicitarFacturacion(url);
+        // Solicita los datos completos de la venta asociada a la factura para imprimir
+        const resultado = await solicitarFacturacion(
+            {},
+            `?venta=${encodeURIComponent(factura.id_venta)}`
+        );
         const venta = resultado.venta;
         const conceptos = venta.detalles.map(detalle => `
             <tr>
@@ -519,10 +551,12 @@ async function imprimirFactura(factura) {
     }
 }
 
+// Mantiene visible el detalle de la venta elegida y actualiza la lista al filtrar.
 ventaFactura.addEventListener("change", () => cargarDetalleVenta(ventaFactura.value));
 buscarFactura.addEventListener("input", mostrarFacturas);
 filtroEstadoFactura.addEventListener("change", mostrarFacturas);
 
+// Emite una factura para la venta seleccionada y refresca los datos si tuvo éxito.
 formularioFactura.addEventListener("submit", async event => {
     event.preventDefault();
     if (!facturaSeleccionada) return;
@@ -530,7 +564,7 @@ formularioFactura.addEventListener("submit", async event => {
     botonCrearFactura.disabled = true;
     limpiarMensaje();
     try {
-        const resultado = await solicitarFacturacion(API_FACTURACION, {
+        const resultado = await solicitarFacturacion({
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -550,6 +584,7 @@ formularioFactura.addEventListener("submit", async event => {
     }
 });
 
+// Gestiona las acciones de cada factura: ver, editar, eliminar o imprimir.
 tablaFacturas.addEventListener("click", async event => {
     const boton = event.target.closest("button[data-id-factura]");
     if (!boton) return;
@@ -574,7 +609,7 @@ tablaFacturas.addEventListener("click", async event => {
     if (boton.dataset.accion === "eliminar") {
         if (!window.confirm(`¿Eliminar la factura ${factura.numero_factura}?`)) return;
         try {
-            const resultado = await solicitarFacturacion(API_FACTURACION, {
+            const resultado = await solicitarFacturacion({
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ accion: "eliminar", id_factura: factura.id_factura })
@@ -590,13 +625,14 @@ tablaFacturas.addEventListener("click", async event => {
     await imprimirFactura(factura);
 });
 
+// Envía los cambios de la factura y su venta asociada al servidor.
 formEditarFactura.addEventListener("submit", async event => {
     event.preventDefault();
     errorEditarFactura.textContent = "";
     const botonGuardar = formEditarFactura.querySelector('button[type="submit"]');
     botonGuardar.disabled = true;
     try {
-        const resultado = await solicitarFacturacion(API_FACTURACION, {
+        const resultado = await solicitarFacturacion({
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -629,6 +665,7 @@ formEditarFactura.addEventListener("submit", async event => {
     }
 });
 
+// Permite cerrar los modales mediante sus botones o haciendo clic en el fondo.
 document.querySelectorAll("[data-cerrar-modal-factura]").forEach(boton => {
     boton.addEventListener("click", () => {
         const modal = boton.dataset.cerrarModalFactura === "editar"
@@ -638,11 +675,13 @@ document.querySelectorAll("[data-cerrar-modal-factura]").forEach(boton => {
     });
 });
 
+// Cierra cada modal al hacer clic fuera de su contenido.
 [modalDetalleFactura, modalEditarFactura].forEach(modal => {
     modal.addEventListener("click", event => {
         if (event.target === modal) cerrarModalFactura(modal);
     });
 });
 
+// Inicializa el formulario vacío y carga los datos de facturación al abrir la página.
 limpiarDetalle();
 cargarFacturacion();

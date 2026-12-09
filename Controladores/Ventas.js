@@ -131,16 +131,21 @@ async function cargarDatosVentas() {
             const opcion = document.createElement("option");
             opcion.value = producto.IdProducto;
             opcion.textContent = `${producto.Nombre} (Stock: ${producto.Stock})`;
-            opcion.dataset.precio = producto.PrecioVenta;
+            opcion.dataset.precio = producto.PrecioVenta; //almacena el precio del producto en un atributo de datos
             productoVenta.appendChild(opcion);
         });
 
         document.getElementById("ventasTotales").textContent = resultado.resumen.total;
+        //actualiza el resumen de ventas en la interfaz
         document.getElementById("ventasIngresos").textContent = formatoDinero(resultado.resumen.ingresos);
+        //actualiza el total de ingresos en la interfaz
         document.getElementById("ventasPagadas").textContent = resultado.resumen.pagadas;
+        //actualiza el total de ventas pagadas en la interfaz
         document.getElementById("ventasPendientes").textContent = resultado.resumen.pendientes;
+        //actualiza el total de ventas pendientes en la interfaz
         document.getElementById("estadoPagosCantidad").textContent =
             `${resultado.resumen.total} ventas registradas`;
+            //actualiza el total de ventas registradas en la interfaz
         document.getElementById("estadoPagosPagadas").textContent = resultado.resumen.pagadas;
         document.getElementById("estadoPagosPendientes").textContent = resultado.resumen.pendientes;
         const porcentaje = resultado.resumen.total
@@ -164,27 +169,39 @@ async function cargarDatosVentas() {
 
 function actualizarPrecioYTotalEdicion() {
     const seleccion = editarProductoVenta.options[editarProductoVenta.selectedIndex];
+    //actualiza el precio y total en el modal de edición
     const precio = Number(seleccion?.dataset.precio || 0);
+    //obtiene el precio del producto seleccionado
     const cantidad = Number(editarCantidadVenta.value || 0);
+    //obtiene la cantidad ingresada
     editarPrecioVenta.value = formatoDinero(precio);
+    //actualiza el campo de precio con el formato de dinero
     editarTotalVenta.textContent = `Total: ${formatoDinero(precio * cantidad)}`;
+    //actualiza el total en el modal de edición
 }
 
 function prepararModalEditarVenta(venta) {
     if (!Array.isArray(venta.detalles) || venta.detalles.length !== 1 ||
+    // si la venta tiene mas de un detalle o no tiene detalles, no se puede 
+    // editar desde este formulario
         !venta.detalles[0].id_producto || venta.detalles[0].id_servicio) {
+            // si el detalle tiene un id de servicio, no se puede editar desde este formulario
         throw new Error("Esta venta contiene varios conceptos o servicios y no se puede editar desde este formulario.");
     }
 
-    const detalle = venta.detalles[0];
-    editarIdVenta.value = venta.id_venta;
-    document.getElementById("editarNumeroVenta").textContent = venta.numero_venta;
+    const detalle = venta.detalles[0]; //obtiene el primer detalle de la venta
+    editarIdVenta.value = venta.id_venta; //asigna el id de la venta al campo oculto del formulario de edición
+    document.getElementById("editarNumeroVenta").textContent = venta.numero_venta; 
+    //actualiza el numero de venta en el modal de edición
 
     editarClienteVenta.replaceChildren(new Option("Seleccionar cliente", ""));
+    //limpia el select de clientes y agrega la opcion por defecto
     clientesDisponibles.forEach(cliente => {
         editarClienteVenta.add(new Option(cliente.Nombre, cliente.IdCliente));
+        //agrega las opciones de clientes disponibles al select de clientes en el modal de edición
     });
     editarClienteVenta.value = String(venta.id_cliente);
+    //selecciona el cliente actual de la venta en el select de clientes en el modal de edición
 
     editarProductoVenta.replaceChildren();
     productosDisponibles.forEach(producto => {
@@ -223,6 +240,7 @@ editarCantidadVenta.addEventListener("input", actualizarPrecioYTotalEdicion);
 productoVenta.addEventListener("change", () => {
     const seleccionada = productoVenta.options[productoVenta.selectedIndex];
     precioVenta.value = seleccionada?.dataset.precio || "";
+    //actualiza el campo de precio con el precio del producto seleccionado
 });
 
 formularioVenta.addEventListener("submit", async (event) => {
@@ -253,6 +271,7 @@ formularioVenta.addEventListener("submit", async (event) => {
 
         formularioVenta.reset();
         precioVenta.value = "";
+        // limpia el formulario y el campo de precio
         modal.style.display = "none";
         await cargarDatosVentas(); //actualiza la tabla 
         alert(`Venta registrada: ${resultado.numeroVenta}`); //muestra el numero de venta generado
@@ -326,19 +345,20 @@ buscadorVentas.addEventListener("input", filtrarVentas);
 filtroEstado.addEventListener("change", filtrarVentas);
 //escucha cuando se cambia el filtro de estado y filtra las ventas
 
-tablaVentas.addEventListener("click", async event => {
+tablaVentas.addEventListener("click", async event => {//escucha cuando se hace click en la tabla de ventas
     const boton = event.target.closest(".boton-ver, .boton-editar, .boton-eliminar");
-    if (!boton) return;
+    //busca el boton mas cercano al click que tenga la clase de ver, editar o eliminar
+    if (!boton) return;//si no se hizo click en un boton, no hace nada
 
-    const idVenta = boton.dataset.venta;
-    const fila = boton.closest("tr");
+    const idVenta = boton.dataset.venta;//obtiene el id de la venta del boton
+    const fila = boton.closest("tr");//obtiene la fila de la tabla donde se hizo click
 
-    if (boton.classList.contains("boton-ver")) {
-        fetch(`../Modelos/obtenerDatosVentas.php?id=${encodeURIComponent(idVenta)}`)
-            .then(respuesta => respuesta.json())
-            .then(resultado => {
-                if (!resultado.success) throw new Error(resultado.mensaje);
-                const venta = resultado.venta;
+    if (boton.classList.contains("boton-ver")) {//si se hizo click en el boton de ver, obtiene los datos de la venta y los muestra en el modal
+        fetch(`../Modelos/obtenerDatosVentas.php?id=${encodeURIComponent(idVenta)}`)//obtiene los datos de la venta del servidor
+            .then(respuesta => respuesta.json())//convierte la respuesta a json
+            .then(resultado => {//si la respuesta no es exitosa, lanza un error
+                if (!resultado.success) throw new Error(resultado.mensaje);//
+                const venta = resultado.venta;//obtiene la venta del resultado
                 document.getElementById("detalleNumeroVenta").textContent = venta.numero_venta;
                 document.getElementById("detalleContenidoVenta").innerHTML = `
                     <p><strong>Cliente:</strong> ${escaparHTML(venta.cliente)}</p>
@@ -347,9 +367,9 @@ tablaVentas.addEventListener("click", async event => {
                     <p><strong>Método de pago:</strong> ${escaparHTML(venta.metodo_pago)}</p>
                     <p><strong>Estado:</strong> ${escaparHTML(venta.estado)}</p>
                 `;
-                modalDetalleVenta.style.display = "flex";
+                modalDetalleVenta.style.display = "flex";//muestra el modal de detalle de venta
             })
-            .catch(error => alert(error.message));
+            .catch(error => alert(error.message));//si hay un error, lo muestra en un alert
         return;
     }
 
@@ -383,6 +403,5 @@ tablaVentas.addEventListener("click", async event => {
             .catch(error => alert(error.message));
     }
 });
-
-precioVenta.readOnly = true;
+precioVenta.readOnly = true;//el campo de precio es de solo lectura, no se puede editar manualmente
 cargarDatosVentas();

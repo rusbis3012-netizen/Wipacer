@@ -3,7 +3,7 @@ let documentos = [];
 let resumenDocumentacion = { total: 0, porRenovar: 0, vigentes: 0, operativos: 0 };
 let documentoEnEdicion = null;
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {//cuando el DOM se ha cargado completamente
     establecerFechaPorDefecto();
     enlazarEventos();
     cargarDocumentos().catch(error => mostrarEstado(error.message, "danger"));
