@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wipacer | Inventario</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            primary: '#6F9FCB',
+                            secondary: '#9B91C9',
+                            success: '#A9C7BB',
+                            alert: '#E8847C',
+                            accent: '#E8D2AD',
+                            text: '#243B53',
+                            bg: '#F8FAFC'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../Assets/Panel.css">
+    <link rel="stylesheet" href="../Assets/Inventario.css">
+</head>
+
+<body class="app-shell inventory-shell">
+    <aside class="app-sidebar">
+        <a class="app-brand" href="Welcome.html">
+            <span class="app-brand-mark">W</span>
+            <span class="app-brand-copy">Wipacer<small>GESTIÓN EMPRESARIAL</small></span>
+        </a>
+        <nav class="app-navigation" aria-label="Navegación principal">
+            <span class="app-nav-label">General</span>
+            <a class="app-nav-link" href="Welcome.html"><span class="app-nav-icon"><i
+                        class="bi bi-house-door-fill"></i></span>Panel principal</a>
+            <span class="app-nav-label">Operación</span>
+            <a class="app-nav-link" href="Bodegas.html"><span class="app-nav-icon"><i
+                        class="bi bi-geo-alt-fill"></i></span>Monitoreo y bodegas</a>
+            <a class="app-nav-link" href="Inventario.html" aria-current="page"><span class="app-nav-icon"><i
+                        class="bi bi-box-seam-fill"></i></span>Inventario</a>
+            <a class="app-nav-link" href="Ventas.html"><span class="app-nav-icon"><i
+                        class="bi bi-graph-up-arrow"></i></span>Ventas</a>
+            <a class="app-nav-link" href="Facturacion.html"><span class="app-nav-icon"><i
+                        class="bi bi-receipt-cutoff"></i></span>Facturación</a>
+            <a class="app-nav-link" href="Documentacion.html"><span class="app-nav-icon"><i
+                        class="bi bi-folder2-open"></i></span>Documentación</a>
+            <span class="app-nav-label">Administración</span>
+            <a class="app-nav-link" href="Empleados.html"><span class="app-nav-icon"><i
+                        class="bi bi-people-fill"></i></span>Empleados</a>
+            <span class="app-nav-label">Empresa</span>
+            <a class="app-nav-link" href="Servicios.html"><span class="app-nav-icon"><i
+                        class="bi bi-stars"></i></span>Conoce Wipacer</a>
+        </nav>
+        <div class="app-sidebar-bottom">
+            <div class="app-account">
+                <span class="app-avatar">AD</span>
+                <span class="app-account-name">Administrador<small>Sucursal Norte</small></span>
+            </div>
+            <a class="app-logout" href="../Modelos/CerrarSesion.php">Cerrar sesión</a>
+        </div>
+    </aside>
+    <div class="app-main">
+        <header class="app-topbar">
+            <div class="app-branch"><span class="app-branch-dot"></span>Sucursal Norte⌄</div>
+            <label class="app-search"><span>⌕</span><input type="search"
+                    placeholder="Buscar o ejecutar comando"></label>
+            <div class="app-topbar-actions">
+                <a class="app-icon-button" href="Documentacion.html" aria-label="Notificaciones">♧</a>
+                <span class="app-avatar" aria-label="Perfil">AD</span>
+            </div>
+        </header>
+
+        <main class="app-content">
+            <div class="app-page-heading">
+                <div>
+                    <div class="module-heading-copy">
+                        <span class="module-heading-icon" aria-hidden="true"><i class="bi bi-box-seam-fill"></i></span>
+                        <div>
+                            <h1>Gestión de Inventario</h1>
+                            <p>Control de existencias, niveles de stock y movimientos por bodega.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button id="abrirModalProducto" type="button"
+                        class="px-4 py-2 rounded-xl bg-[#243B53] hover:bg-[#1c3045] text-white text-xs font-bold shadow-md transition-all flex items-center gap-1.5 active:scale-95">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                        <span>Agregar producto</span>
+                    </button>
+                    <button id="abrirModalAjuste" type="button"
+                        class="px-4 py-2 rounded-xl bg-[#6F9FCB] hover:bg-[#5b87b2] text-white text-xs font-bold shadow-md shadow-[#6F9FCB]/20 transition-all flex items-center gap-1.5 active:scale-95">
+                        <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                        <span>Ajustar Stock</span>
+                    </button>
+                </div>
+            </div>
+            <section class="inventory-dashboard">
+
+
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-[#6F9FCB]/15 text-[#6F9FCB] flex items-center justify-center">
+                            <i class="bi bi-boxes text-xl" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 font-semibold block">Total Unidades</span>
+                            <span id="kpiTotalStock" class="text-2xl font-black text-[#243B53]">0</span>
+                            <span class="text-[10px] text-slate-400 block">Unidades registradas</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-[#A9C7BB]/25 text-[#243B53] flex items-center justify-center">
+                            <i class="bi bi-currency-dollar text-xl" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 font-semibold block">Valor en Bodega</span>
+                            <span id="kpiTotalValue" class="text-2xl font-black text-[#243B53]">$0</span>
+                            <span class="text-[10px] text-[#A9C7BB] font-bold block">Costo total acumulado</span>
+                        </div>
+                    </div>
+
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-[#E8847C]/15 text-[#E8847C] flex items-center justify-center">
+                            <i class="bi bi-exclamation-triangle-fill text-xl" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 font-semibold block">Bajo Stock Mínimo</span>
+                            <span id="kpiLowStock" class="text-2xl font-black text-[#E8847C]">0</span>
+                            <span class="text-[10px] text-[#E8847C] font-bold block">Requiere reorden pronto</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-[#9B91C9]/20 text-[#9B91C9] flex items-center justify-center">
+                            <i class="bi bi-building text-xl" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 font-semibold block">Ocupación Bodegas</span>
+                            <span id="kpiProductCount" class="text-2xl font-black text-[#243B53]">0</span>
+                            <span class="text-[10px] text-slate-400 block">Productos registrados</span>
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+                <div
+                    class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <!-- Barra de búsqueda -->
+                    <div class="relative w-full md:w-80">
+                        <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                            aria-hidden="true"></i>
+                        <input type="text" id="searchInput" oninput="filterInventory()"
+                            placeholder="Buscar por SKU o Producto..."
+                            class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-[#243B53] placeholder-slate-400 focus:outline-none focus:border-[#6F9FCB] focus:ring-1 focus:ring-[#6F9FCB]">
+                    </div>
+
+
+                    <div class="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+                        <button id="filterBtnTodos"
+                            class="status-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#6F9FCB] text-white shadow-sm transition-all">Todos</button>
+                        <button id="filterBtnCritico"
+                            class="status-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[#243B53] hover:bg-slate-100 transition-all">Stock
+                            Bajo</button>
+                        <button id="filterBtnOptimo"
+                            class="status-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[#243B53] hover:bg-slate-100 transition-all">Óptimo</button>
+                    </div>
+                </div>
+
+
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead
+                                class="bg-slate-50 border-b border-slate-200/80 text-slate-500 uppercase tracking-wider font-bold">
+                                <tr>
+                                    <th class="px-5 py-4">SKU / Código</th>
+                                    <th class="px-5 py-4">Producto</th>
+                                    <th class="px-5 py-4">Bodega</th>
+                                    <th class="px-5 py-4">Nivel de Stock</th>
+                                    <th class="px-5 py-4">Costo Unit.</th>
+                                    <th class="px-5 py-4">Total Valorado</th>
+                                    <th class="px-5 py-4">Estado</th>
+                                    <th class="px-5 py-4 text-right">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTableBody" class="divide-y divide-slate-100">
+                                <tr>
+                                    <td colspan="8" class="px-5 py-8 text-center text-slate-400">
+                                        Cargando productos...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <div id="createProductModal"
+                class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden"
+                role="dialog" aria-modal="true" aria-labelledby="createProductTitle">
+                <div class="bg-white rounded-3xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100">
+                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                        <div>
+                            <h2 id="createProductTitle" class="text-base font-bold text-[#243B53]">Agregar producto</h2>
+                            <p class="text-xs text-slate-500 mt-1">El producto quedará guardado en el inventario.</p>
+                        </div>
+                        <button id="cerrarModalProducto" type="button" class="text-slate-400 hover:text-slate-600"
+                            aria-label="Cerrar formulario">
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    </div>
+
+                    <form id="createProductForm" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="text-xs font-bold text-[#243B53]">
+                                SKU / Código
+                                <input name="codigo_sku" type="text" maxlength="50" required
+                                    class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-normal">
+                            </label>
+                            <label class="text-xs font-bold text-[#243B53]">
+                                Nombre del producto
+                                <input name="nombre_producto" type="text" maxlength="120" required
+                                    class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-normal">
+                            </label>
+                            <label class="text-xs font-bold text-[#243B53]">
+                                Categoría
+                                <input name="categoria" type="text" maxlength="60"
+                                    class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-normal">
+                            </label>
+                            <label class="text-xs font-bold text-[#243B53]">
+                                Bodega
+                                <select name="id_bodega" id="createProductWarehouse" required
+                                    class="mt-1 w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-normal">
+                                    <option value="">Cargando bodegas...</option>
+                                </select>
+                            </label>
+                            <label class="text-xs font-bold text-[#243B53]">
+                                Precio de compra
+                                <input name="precio_compra" type="number" min="0" step="0.01" required
+                                    class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-normal">
+                            </label>
+                            <label class="text-xs font-bold text-[#243B53]">
+                                Precio de venta
+                                <input name="precio_venta" type="number" min="0" step="0.01" required
+                                    class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-normal">
+                            </label>
+                            <label class="text-xs font-bold text-[#243B53]">
+                                Existencias iniciales
+                                <input name="stock_actual" type="number" min="0" step="1" value="0" required
+                                    class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-normal">
+                            </label>
+                            <label class="text-xs font-bold text-[#243B53]">
+                                Stock mínimo
+                                <input name="stock_minimo" type="number" min="0" step="1" value="5" required
+                                    class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-normal">
+                            </label>
+                        </div>
+                        <p id="warehouseNotice" class="hidden text-xs text-amber-700" role="status"></p>
+                        <label class="block text-xs font-bold text-[#243B53]">
+                            Descripción (opcional)
+                            <textarea name="descripcion" rows="2"
+                                class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-normal"></textarea>
+                        </label>
+                        <p id="createProductError" class="hidden text-sm text-rose-600" role="alert"></p>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button id="cancelarModalProducto" type="button"
+                                class="py-2.5 px-4 rounded-xl border border-slate-200 text-xs font-bold text-slate-500 hover:bg-slate-50">
+                                Cancelar
+                            </button>
+                            <button type="submit"
+                                class="py-2.5 px-4 rounded-xl bg-[#243B53] hover:bg-[#1c3045] text-white text-xs font-bold">
+                                Guardar producto
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="adjustModal"
+                class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+                <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl border border-slate-100">
+                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-[#6F9FCB]/20 text-[#6F9FCB] flex items-center justify-center">
+                                <span aria-hidden="true">⇄</span>
+                            </div>
+                            <h3 class="text-base font-bold text-[#243B53]">Ajuste de Existencias</h3>
+                        </div>
+                        <button id="cerrarModalAjuste" type="button" class="text-slate-400 hover:text-slate-600">
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    </div>
+
+                    <form id="adjustStockForm" class="space-y-4">
+                        <input type="hidden" id="modalItemId" value="">
+
+                        <div>
+                            <label class="block text-xs font-bold text-[#243B53] mb-1">Artículo</label>
+                            <select id="modalItemSelect"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#6F9FCB]">
+                                <!-- Se llena dinámicamente -->
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-[#243B53] mb-1">Tipo Movimiento</label>
+                                <select id="modalType"
+                                    class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#243B53] focus:outline-none focus:border-[#6F9FCB]">
+                                    <option value="entrada">Entrada (+) Ingreso</option>
+                                    <option value="salida">Salida (-) Retiro / Merma</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-[#243B53] mb-1">Cantidad</label>
+                                <input type="number" id="modalQty" min="1" value="5" required
+                                    class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-[#243B53] focus:outline-none focus:border-[#6F9FCB]">
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 pt-2">
+                            <button id="cancelarModalAjuste" type="button"
+                                class="w-1/3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-500 hover:bg-slate-50 transition-colors">
+                                Cancelar
+                            </button>
+                            <button type="submit"
+                                class="w-2/3 py-2.5 rounded-xl bg-[#6F9FCB] hover:bg-[#5b87b2] text-white text-xs font-bold shadow-md shadow-[#6F9FCB]/20 transition-all">
+                                Confirmar Ajuste
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+
+            <div id="toast"
+                class="fixed bottom-6 left-6 z-50 bg-[#243B53] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+                <div
+                    class="w-6 h-6 rounded-full bg-[#A9C7BB] text-[#243B53] flex items-center justify-center font-bold text-xs">
+                    ✓</div>
+                <span id="toastMsg" class="text-xs font-semibold">Movimiento registrado</span>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="../Controladores/Inventario.js"></script>
+</body>
+
+</html>
