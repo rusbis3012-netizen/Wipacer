@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Logístico & Bodegas - Wipacer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="../Assets/DashboardBodegas.css">
+    <link rel="stylesheet" href="../Assets/Panel.css">
+</head>
+
+<body class="dash-body app-shell vista-bodegas">
+
+    <aside class="dash-sidebar app-sidebar" id="sidebar">
+        <div>
+            <div class="sidebar-top app-brand-wrap">
+                <a href="Welcome.html" class="app-brand">
+                    <span class="app-brand-mark">W</span>
+                    <span class="app-brand-copy">Wipacer<small>GESTIÓN EMPRESARIAL</small></span>
+                </a>
+            </div>
+
+            <nav class="app-navigation" aria-label="Navegación principal">
+                <span class="app-nav-label">General</span>
+                <a href="Welcome.html" class="app-nav-link">
+                    <span class="app-nav-icon"><i class="bi bi-house-door-fill"></i></span>Panel principal
+                </a>
+                <span class="app-nav-label">Operación</span>
+                <a href="Bodegas.html" class="app-nav-link" aria-current="page">
+                    <span class="app-nav-icon"><i class="bi bi-geo-alt-fill"></i></span>Monitoreo y bodegas
+                </a>
+                <a href="Inventario.html" class="app-nav-link">
+                    <span class="app-nav-icon"><i class="bi bi-box-seam-fill"></i></span>Inventario
+                </a>
+                <a href="Ventas.html" class="app-nav-link">
+                    <span class="app-nav-icon"><i class="bi bi-graph-up-arrow"></i></span>Ventas
+                </a>
+                <a href="Facturacion.html" class="app-nav-link">
+                    <span class="app-nav-icon"><i class="bi bi-receipt-cutoff"></i></span>Facturación
+                </a>
+                <a href="Documentacion.html" class="app-nav-link">
+                    <span class="app-nav-icon"><i class="bi bi-folder2-open"></i></span>Documentación
+                </a>
+                <span class="app-nav-label">Administración</span>
+                <a href="Empleados.html" class="app-nav-link">
+                    <span class="app-nav-icon"><i class="bi bi-people-fill"></i></span>Empleados
+                </a>
+                <span class="app-nav-label">Empresa</span>
+                <a href="Servicios.html" class="app-nav-link">
+                    <span class="app-nav-icon"><i class="bi bi-stars"></i></span>Conoce Wipacer
+                </a>
+            </nav>
+        </div>
+
+        <div class="app-sidebar-bottom">
+            <div class="app-account">
+                <span class="app-avatar">AD</span>
+                <span class="app-account-name">Administrador<small><span class="dot-pulse"></span> Telemetría
+                        activa</small></span>
+            </div>
+            <a href="../Modelos/CerrarSesion.php" class="app-logout">Cerrar sesión</a>
+        </div>
+    </aside>
+
+    <div class="dash-main app-main">
+
+        <header class="dash-topbar app-topbar">
+            <div class="app-branch"><span class="app-branch-dot"></span>Sucursal Norte⌄</div>
+            <label class="app-search"><span>⌕</span><input type="search"
+                    placeholder="Buscar o ejecutar comando"></label>
+            <div class="app-topbar-actions">
+                <a class="app-icon-button" href="Documentacion.html" aria-label="Notificaciones">♧</a>
+                <span class="app-avatar" aria-label="Perfil">AD</span>
+            </div>
+        </header>
+
+        <main class="app-content" id="resumen">
+            <div class="app-page-heading">
+                <div class="module-heading-copy">
+                    <span class="module-heading-icon" aria-hidden="true"><i class="bi bi-geo-alt-fill"></i></span>
+                    <div>
+                        <h1>Centro de Control de Bodegas</h1>
+                        <p>Monitoreo de existencias y operaciones registradas en las bodegas.</p>
+                    </div>
+                </div>
+                <div class="app-page-actions">
+                    <button type="button" class="btn-wipacer-outline-dark" data-bs-toggle="modal"
+                        data-bs-target="#modalNuevaBodega">
+                        + Nueva Bodega
+                    </button>
+                    <a href="#movimientos" class="btn-wipacer-primary d-none d-sm-inline-flex">
+                        + Registrar Movimiento
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-lg-3">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="kpi-label">Bodegas Activas</span>
+                                <h2 class="kpi-value" id="kpiBodegas">0</h2>
+                            </div>
+                            <span class="kpi-badge-icon bg-blue-soft"><i class="bi bi-buildings-fill"
+                                    aria-hidden="true"></i></span>
+                        </div>
+                        <span class="kpi-meta text-success">● Sedes habilitadas</span>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-lg-3">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="kpi-label">Unidades en Stock</span>
+                                <h2 class="kpi-value" id="kpiStock">0</h2>
+                            </div>
+                            <span class="kpi-badge-icon bg-indigo-soft"><i class="bi bi-boxes"
+                                    aria-hidden="true"></i></span>
+                        </div>
+                        <span class="kpi-meta text-primary">Inventario consolidado</span>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-lg-3">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="kpi-label">Cargues Hoy</span>
+                                <h2 class="kpi-value" id="kpiCargues">0</h2>
+                            </div>
+                            <span class="kpi-badge-icon bg-green-soft"><i class="bi bi-box-arrow-in-down"
+                                    aria-hidden="true"></i></span>
+                        </div>
+                        <span class="kpi-meta text-success">Ingresos a almacén</span>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-lg-3">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="kpi-label">Descargues / Rutas</span>
+                                <h2 class="kpi-value" id="kpiDescargues">0</h2>
+                            </div>
+                            <span class="kpi-badge-icon bg-amber-soft"><i class="bi bi-truck"
+                                    aria-hidden="true"></i></span>
+                        </div>
+                        <span class="kpi-meta text-warning">Despachos y salidas</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4" id="mapa-seguimiento">
+
+                <div class="col-lg-8">
+                    <div class="dash-panel h-100 d-flex flex-column">
+                        <div
+                            class="panel-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div>
+                                <h2 class="panel-title mb-0">Mapa de Seguimiento Logístico</h2>
+                                <small class="text-muted">Ubicación de bodegas activas</small>
+                            </div>
+                        </div>
+
+                        <div id="mapaBodegas" class="mapa-container flex-grow-1"></div>
+
+                        <div class="map-legend mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div class="d-flex gap-3 small text-muted">
+                                <span><i class="legend-dot dot-bodega"></i> Bodega Física</span>
+                            </div>
+                            <button type="button" id="btnCentrarMapa" class="btn btn-sm btn-light border">
+                                Centrar vista
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4" id="movimientos">
+                    <div class="dash-panel h-100">
+                        <div class="panel-header mb-3">
+                            <h2 class="panel-title mb-0">Registrar Operación</h2>
+                            <small class="text-muted">Actualiza inventario y trazabilidad al instante</small>
+                        </div>
+
+                        <form id="formMovimientoBodega">
+                            <div class="mb-3">
+                                <label for="tipoMovimiento" class="form-label fw-semibold small">Tipo de
+                                    operación</label>
+                                <select id="tipoMovimiento" name="tipo_movimiento" class="form-select dash-input"
+                                    required>
+                                    <option value="CARGUE">↓ Cargue (Entrada a bodega)</option>
+                                    <option value="DESCARGUE">↑ Descargue (Salida / Entrega)</option>
+                                    <option value="TRASLADO">⇄ Traslado entre bodegas</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="bodegaOrigen" class="form-label fw-semibold small"
+                                    id="labelBodegaOrigen">Bodega</label>
+                                <select id="bodegaOrigen" name="bodega_id" class="form-select dash-input" required>
+                                </select>
+                            </div>
+
+                            <div class="mb-3 d-none" id="grupoBodegaDestino">
+                                <label for="bodegaDestino" class="form-label fw-semibold small">Bodega Destino</label>
+                                <select id="bodegaDestino" name="bodega_destino_id" class="form-select dash-input">
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="productoNombre" class="form-label fw-semibold small">Producto o
+                                    Código</label>
+                                <input type="text" id="productoNombre" name="producto" list="listaProductosSugeridos"
+                                    class="form-control dash-input" placeholder="Escribe nombre o código..." required>
+                                <datalist id="listaProductosSugeridos"></datalist>
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label for="cantidadProd" class="form-label fw-semibold small">Cantidad</label>
+                                    <input type="number" id="cantidadProd" name="cantidad" min="1"
+                                        class="form-control dash-input" placeholder="50" required>
+                                </div>
+                                <div class="col-6">
+                                    <label for="vehiculoPlaca" class="form-label fw-semibold small">Placa / Guía</label>
+                                    <input type="text" id="vehiculoPlaca" name="vehiculo"
+                                        class="form-control dash-input" placeholder="GTR-482">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-wipacer-primary w-100 py-2">
+                                Confirmar Operación →
+                            </button>
+
+                            <div id="estadoMovimiento" class="mt-3 small" role="status" aria-live="polite"></div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="dash-panel mb-4">
+                <div class="panel-header d-flex justify-content-between align-items-center gap-3 mb-3">
+                    <div>
+                        <h2 class="panel-title mb-0">Listado de bodegas</h2>
+                        <small class="text-muted">Consulta, edición y eliminación de bodegas registradas</small>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table dash-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Bodega</th>
+                                <th>Dirección</th>
+                                <th>Responsable</th>
+                                <th>Estado</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaBodegasBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="dash-panel" id="inventario">
+                <div class="panel-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="tab-btn active" data-tab="tab-movimientos">
+                            Historial de Movimientos
+                        </button>
+                        <button type="button" class="tab-btn" data-tab="tab-stock">
+                            Stock por Bodega
+                        </button>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <input type="text" id="buscarTabla" class="form-control dash-input"
+                            placeholder="Filtrar por producto, bodega o guía...">
+                    </div>
+                </div>
+
+                <div id="tab-movimientos" class="table-responsive">
+                    <table class="table dash-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Operación</th>
+                                <th>Producto</th>
+                                <th>Bodega</th>
+                                <th>Cantidad</th>
+                                <th>Vehículo / Guía</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaMovimientosBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="tab-stock" class="table-responsive d-none">
+                    <table class="table dash-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Producto</th>
+                                <th>Bodega</th>
+                                <th>Disponible</th>
+                                <th>Mínimo</th>
+                                <th>Nivel</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaStockBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div class="modal fade" id="modalDetalleBodega" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Detalle de bodega</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body" id="detalleContenidoBodega"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalNuevaBodega" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg modal-bodega-content">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold">Registrar Nueva Bodega</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <form id="formNuevaBodega">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Nombre de la bodega</label>
+                            <input type="text" name="nombre" class="form-control dash-input"
+                                placeholder="Ej. Bodega Sur Paipa" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Dirección / Ciudad</label>
+                            <input type="text" name="direccion" class="form-control dash-input"
+                                placeholder="Ej. Parque Industrial Km 2, Duitama" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Responsable encargado</label>
+                            <select name="responsable" class="form-select dash-input">
+                                <option value="">Sin responsable</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0 pt-0">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn-wipacer-primary">Guardar Bodega</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../Controladores/Bodegas.js"></script>
+</body>
+
+</html>

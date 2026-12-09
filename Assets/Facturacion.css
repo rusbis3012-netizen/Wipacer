@@ -1,0 +1,194 @@
+:root {
+    --fact-blue: #4267d5;
+    --fact-ink: #243b53;
+    --fact-muted: #718198;
+    --fact-line: #dce5ed;
+    --fact-green: #248b75;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.vista-facturacion {
+    min-height: 100vh;
+    color: var(--fact-ink);
+    background:
+        radial-gradient(ellipse at 85% 13%, rgba(211, 241, 232, 0.58), transparent 34rem),
+        #f2f6fa !important;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.vista-facturacion .app-content>.container {
+    max-width: 1440px;
+    padding-block: 1.75rem !important;
+}
+
+.vista-facturacion .modulo-card {
+    height: 100%;
+    border: 1px solid var(--fact-line);
+    border-top: 3px solid #a8c8ed;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 8px 26px rgba(31, 57, 84, 0.055) !important;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.vista-facturacion .modulo-card:hover {
+    border-top-color: var(--fact-blue);
+    box-shadow: 0 12px 30px rgba(31, 57, 84, 0.09) !important;
+}
+
+.vista-facturacion .icono-principal {
+    color: var(--fact-blue);
+    font-size: 2rem;
+}
+
+.vista-facturacion h4,
+.vista-facturacion h5 {
+    color: var(--fact-ink) !important;
+    font-weight: 750;
+}
+
+.vista-facturacion h4.text-primary {
+    color: var(--fact-blue) !important;
+    font-size: 1.12rem;
+}
+
+.vista-facturacion .form-label {
+    color: #43566d;
+    font-size: 0.83rem;
+    font-weight: 650;
+}
+
+.vista-facturacion .form-control,
+.vista-facturacion .form-select {
+    min-height: 42px;
+    border-color: #d8e1eb;
+    border-radius: 10px;
+    background-color: #fbfcfe;
+    color: var(--fact-ink);
+}
+
+.vista-facturacion .form-control:focus,
+.vista-facturacion .form-select:focus {
+    border-color: #8ca9ef;
+    box-shadow: 0 0 0 3px rgba(66, 103, 213, 0.12);
+}
+
+.vista-facturacion .btn-outline-primary {
+    border-color: #cbd7f5;
+    border-radius: 9px;
+    color: var(--fact-blue);
+}
+
+.vista-facturacion .table {
+    --bs-table-bg: transparent;
+    color: var(--fact-ink);
+}
+
+.vista-facturacion .table thead th {
+    border-bottom-color: var(--fact-line);
+    background: #f6f8fc;
+    color: #718198;
+    font-size: 0.7rem;
+    white-space: nowrap;
+}
+
+#TotalesFactura .modulo-card {
+    border-top-color: #8ccabb;
+}
+
+#TotalesFactura .border-top.border-dark {
+    border-color: #cbd8e3 !important;
+}
+
+#granTotalFactura {
+    color: var(--fact-green);
+}
+
+.vista-facturacion .invoice-empty-state td {
+    height: 190px;
+    color: #78889a;
+    text-align: center;
+}
+
+.invoice-empty-state td>* {
+    display: block;
+}
+
+.invoice-empty-icon {
+    display: grid !important;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    margin: 0 auto 0.65rem;
+    border-radius: 13px;
+    background: #edf2ff;
+    color: var(--fact-blue);
+    font-size: 1.15rem;
+}
+
+.invoice-empty-state strong {
+    color: #43566d;
+    font-size: 0.8rem;
+}
+
+.invoice-empty-state small {
+    margin-top: 0.3rem;
+    font-size: 0.7rem;
+}
+
+.vista-facturacion #TotalesFactura .modulo-card {
+    padding: 1.35rem !important;
+}
+
+.vista-facturacion .app-page-heading .app-live-badge {
+    border-color: #dce5ed;
+    background: #fff;
+    color: #62758a;
+}
+
+.facturacion-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1060;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 1rem;
+    background: rgba(25, 39, 56, 0.58);
+}
+
+.facturacion-modal-card {
+    width: min(100%, 620px);
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    padding: 1.5rem;
+    border: 1px solid var(--fact-line);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(20, 35, 54, 0.25);
+}
+
+.facturacion-modal-card.factura-edicion-ancha {
+    width: min(100%, 980px);
+}
+
+.facturacion-modal-card h2 {
+    color: var(--fact-ink);
+    font-weight: 750;
+}
+
+.factura-detalle-label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--fact-muted);
+    font-size: 0.76rem;
+}
+
+.factura-detalle-label + strong {
+    display: block;
+    color: var(--fact-ink);
+}

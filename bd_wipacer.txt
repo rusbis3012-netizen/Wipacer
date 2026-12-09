@@ -1,0 +1,212 @@
+-- 1. Creación de la base de datos
+CREATE DATABASE IF NOT EXISTS bd_wipacer
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+USE bd_wipacer;
+
+-- Empresas relacionadas con las cuentas de usuario
+CREATE TABLE empresa (
+    IdEmpresa INT AUTO_INCREMENT PRIMARY KEY,
+    NombreEmpresa VARCHAR(150) NOT NULL,
+    NIT VARCHAR(30) NOT NULL UNIQUE,
+    Telefono VARCHAR(20) NULL,
+    Correo VARCHAR(100) NULL,
+    Direccion VARCHAR(200) NULL,
+    Ciudad VARCHAR(100) NULL,
+    Logo VARCHAR(255) NULL,
+    Estado ENUM('Activo', 'Inactivo') DEFAULT 'Activo',
+    FechaRegistro DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- 2. Tabla de Roles (Administrador, Empleado, Bodeguero, etc.)
+CREATE TABLE roles (
+    id_rol INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_rol VARCHAR(50) NOT NULL UNIQUE,
+    descripcion VARCHAR(150) NULL
+) ENGINE=InnoDB;
+
+-- 3. Tabla de Usuarios (Soporta Login.html y Registro.html)
+CREATE TABLE usuarios (
+    id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    id_empresa INT NULL,
+    nombre_completo VARCHAR(120) NOT NULL,
+    correo VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    telefono VARCHAR(20) NULL,
+    direccion VARCHAR(150) NULL,
+    documento VARCHAR(30) NULL,
+    id_rol INT NOT NULL DEFAULT 2,
+    estado ENUM('Activo', 'Inactivo') DEFAULT 'Activo',
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_empresa) REFERENCES empresa(IdEmpresa)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY (id_rol) REFERENCES roles(id_rol)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- 4. Tabla de Empleados (Soporta Empleados.html)
+CREATE TABLE empleados (
+    id_empleado INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NULL,
+    documento VARCHAR(30) NOT NULL UNIQUE,
+    nombres VARCHAR(80) NOT NULL,
+    apellidos VARCHAR(80) NOT NULL,
+    telefono VARCHAR(20) NULL,
+    cargo VARCHAR(60) NOT NULL,
+    salario DECIMAL(12, 2) DEFAULT 0.00,
+    fecha_ingreso DATE NOT NULL,
+    estado ENUM('Activo', 'Inactivo') DEFAULT 'Activo',
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+        ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- 5. Tabla de Bodegas (Soporta Bodegas.html)
+CREATE TABLE bodegas (
+    id_bodega INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_bodega VARCHAR(100) NOT NULL,
+    ubicacion VARCHAR(150) NOT NULL,
+    capacidad_maxima INT NULL,
+    id_responsable INT NULL,
+    estado ENUM('Activa', 'Inactiva') DEFAULT 'Activa',
+    FOREIGN KEY (id_responsable) REFERENCES empleados(id_empleado)
+        ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- 6. Tabla de Productos / Inventario (Soporta Inventario.html)
+CREATE TABLE productos (
+    id_producto INT AUTO_INCREMENT PRIMARY KEY,
+    codigo_sku VARCHAR(50) NOT NULL UNIQUE,
+    nombre_producto VARCHAR(120) NOT NULL,
+    descripcion TEXT NULL,
+    categoria VARCHAR(60) NULL,
+    precio_compra DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    precio_venta DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    stock_actual INT NOT NULL DEFAULT 0,
+    stock_minimo INT NOT NULL DEFAULT 5,
+    id_bodega INT NOT NULL,
+    estado ENUM('Disponible', 'Agotado', 'Descontinuado') DEFAULT 'Disponible',
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_bodega) REFERENCES bodegas(id_bodega)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- 7. Tabla de Servicios (Soporta Servicios.html)
+CREATE TABLE servicios (
+    id_servicio INT AUTO_INCREMENT PRIMARY KEY,
+    codigo_servicio VARCHAR(50) NOT NULL UNIQUE,
+    nombre_servicio VARCHAR(120) NOT NULL,
+    descripcion TEXT NULL,
+    precio DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    duracion_estimada VARCHAR(50) NULL,
+    estado ENUM('Disponible', 'No disponible') DEFAULT 'Disponible'
+) ENGINE=InnoDB;
+
+-- 8. Tabla de Clientes (Necesaria para Ventas y Facturación)
+CREATE TABLE clientes (
+    id_cliente INT AUTO_INCREMENT PRIMARY KEY,
+    tipo_documento ENUM('CC', 'NIT', 'CE', 'Pasaporte') DEFAULT 'CC',
+    numero_documento VARCHAR(30) NOT NULL UNIQUE,
+    nombre_razon_social VARCHAR(150) NOT NULL,
+    telefono VARCHAR(20) NULL,
+    correo VARCHAR(100) NULL,
+    direccion VARCHAR(150) NULL
+) ENGINE=InnoDB;
+
+-- 9. Tabla de Ventas (Encabezado - Soporta Ventas.html)
+CREATE TABLE ventas (
+    id_venta INT AUTO_INCREMENT PRIMARY KEY,
+    numero_venta VARCHAR(30) NOT NULL UNIQUE,
+    id_cliente INT NULL,
+    id_usuario INT NOT NULL,
+    fecha_venta DATETIME DEFAULT CURRENT_TIMESTAMP,
+    subtotal DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    impuesto DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    total DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    metodo_pago ENUM('Efectivo', 'Transferencia', 'Tarjeta', 'Otro') DEFAULT 'Efectivo',
+    estado ENUM('Completada', 'Pendiente', 'Anulada') DEFAULT 'Completada',
+    FOREIGN KEY (id_cliente) REFERENCES clientes(id_cliente)
+        ON UPDATE CASCADE ON DELETE SET NULL,
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- 10. Tabla de Detalle de Ventas (Productos o Servicios vendidos en cada venta)
+CREATE TABLE detalle_ventas (
+    id_detalle INT AUTO_INCREMENT PRIMARY KEY,
+    id_venta INT NOT NULL,
+    id_producto INT NULL,
+    id_servicio INT NULL,
+    cantidad INT NOT NULL DEFAULT 1,
+    precio_unitario DECIMAL(12, 2) NOT NULL,
+    subtotal_linea DECIMAL(12, 2) NOT NULL,
+    FOREIGN KEY (id_venta) REFERENCES ventas(id_venta)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- 11. Tabla de Facturación (Soporta Facturacion.html)
+CREATE TABLE facturas (
+    id_factura INT AUTO_INCREMENT PRIMARY KEY,
+    numero_factura VARCHAR(30) NOT NULL UNIQUE,
+    id_venta INT NOT NULL UNIQUE,
+    fecha_emision DATETIME DEFAULT CURRENT_TIMESTAMP,
+    estado_dian ENUM('Emitida', 'Pendiente', 'Rechazada', 'Anulada') DEFAULT 'Emitida',
+    observaciones TEXT NULL,
+    FOREIGN KEY (id_venta) REFERENCES ventas(id_venta)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- 12. Historial de movimientos entre bodegas y productos
+CREATE TABLE movimientos_bodega (
+    id_movimiento INT AUTO_INCREMENT PRIMARY KEY,
+    id_producto INT NOT NULL,
+    id_bodega INT NOT NULL,
+    id_bodega_destino INT NULL,
+    id_usuario INT NULL,
+    tipo ENUM('CARGUE', 'DESCARGUE', 'TRASLADO') NOT NULL,
+    cantidad INT NOT NULL,
+    vehiculo_guia VARCHAR(100) NULL,
+    estado VARCHAR(30) NOT NULL DEFAULT 'Completado',
+    fecha_movimiento TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY (id_bodega) REFERENCES bodegas(id_bodega)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY (id_bodega_destino) REFERENCES bodegas(id_bodega)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+        ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- 13. Tabla de Documentación (Soporta Documentacion.html)
+CREATE TABLE documentos (
+    id_documento INT AUTO_INCREMENT PRIMARY KEY,
+    codigo_documento VARCHAR(50) NOT NULL UNIQUE,
+    titulo VARCHAR(150) NOT NULL,
+    tipo_documento ENUM('Manual', 'Contrato', 'Reporte', 'Certificado', 'Otro') DEFAULT 'Otro',
+    categoria VARCHAR(60) NOT NULL,
+    responsable VARCHAR(150) NOT NULL,
+    fecha_emision DATE NOT NULL,
+    fecha_vencimiento DATE NULL,
+    estado ENUM('Vigente', 'Por renovar', 'En revisión', 'Archivado') DEFAULT 'Vigente',
+    notas TEXT NULL,
+    ruta_archivo VARCHAR(255) NULL,
+    id_usuario_subida INT NOT NULL,
+    fecha_subida TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_usuario_subida) REFERENCES usuarios(id_usuario)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- ==========================================================
+-- DATOS INICIALES BÁSICOS PARA PROBAR LOGIN Y REGISTRO
+-- ==========================================================
+INSERT INTO roles (nombre_rol, descripcion) VALUES
+('Administrador', 'Acceso total a todos los módulos del sistema'),
+('Empleado', 'Acceso operativo a ventas, inventario y servicios');
+
+INSERT INTO bodegas (nombre_bodega, ubicacion, capacidad_maxima) VALUES
+('Bodega Principal', 'Sede Central', 5000);

@@ -1,0 +1,232 @@
+:root {
+    --login-blue: #4267d5;
+    --login-ink: #243b53;
+    --login-muted: #75859a;
+    --login-line: #dce5ed;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    color: var(--login-ink);
+    background:
+        radial-gradient(ellipse at 82% 12%, rgba(211, 241, 232, 0.62), transparent 34rem),
+        #f2f6fa;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.login-pagina {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(1rem, 4vw, 2.5rem);
+}
+
+.login-tarjeta {
+    display: flex;
+    width: min(100%, 980px);
+    min-height: 560px;
+    overflow: hidden;
+    border: 1px solid rgba(220, 229, 237, 0.9);
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(36, 59, 83, 0.12);
+}
+
+.login-lateral {
+    display: flex;
+    width: 42%;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(1.7rem, 4vw, 3rem);
+    background:
+        radial-gradient(circle at 85% 22%, rgba(169, 199, 187, 0.25), transparent 16rem),
+        linear-gradient(145deg, #243b53, #304b68);
+    color: white;
+}
+
+.login-logo {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.login-logo span {
+    color: #9dc8bb;
+}
+
+.login-mensaje h1 {
+    margin: 0 0 1.1rem;
+    color: white;
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
+    font-weight: 750;
+    letter-spacing: -0.045em;
+    line-height: 1.2;
+}
+
+.login-mensaje h1 span {
+    color: #a8d7c9;
+}
+
+.login-mensaje p {
+    max-width: 320px;
+    color: #d1dce7;
+    font-size: 0.93rem;
+    line-height: 1.75;
+}
+
+.login-decoracion {
+    color: #b8d7d0;
+    font-size: 0.8rem;
+}
+
+.login-services {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    padding: 0.58rem 0.75rem;
+    border: 1px solid rgba(208, 235, 226, 0.27);
+    border-radius: 9px;
+    background: rgba(235, 248, 243, 0.08);
+    color: #d7eee6;
+    font-size: 0.73rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background 150ms ease, border-color 150ms ease;
+}
+
+.login-services:hover {
+    border-color: rgba(208, 235, 226, 0.55);
+    background: rgba(235, 248, 243, 0.15);
+    color: #fff;
+}
+
+.login-contenido {
+    display: flex;
+    width: 58%;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(2rem, 6vw, 4.5rem);
+}
+
+.login-subtitulo {
+    color: var(--login-blue);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+}
+
+.login-encabezado h2 {
+    margin: 0.7rem 0 0.45rem;
+    color: var(--login-ink);
+    font-size: 2rem;
+    font-weight: 750;
+    letter-spacing: -0.04em;
+}
+
+.login-encabezado p {
+    margin-bottom: 2rem;
+    color: var(--login-muted);
+    font-size: 0.9rem;
+}
+
+.login-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+}
+
+.login-campo label {
+    color: #43566d;
+    font-size: 0.83rem;
+    font-weight: 650;
+}
+
+.login-campo input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--login-line);
+    border-radius: 10px;
+    background: #fbfcfe;
+    color: var(--login-ink);
+    font: inherit;
+}
+
+.login-campo input:focus {
+    border-color: #8ca9ef;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(66, 103, 213, 0.12);
+}
+
+.login-boton {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 0.4rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--login-blue);
+    color: white;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(66, 103, 213, 0.18);
+}
+
+.login-boton:hover {
+    background: #3558c4;
+}
+
+#mensajeLogin {
+    min-height: 1.2em;
+    margin-top: 0.7rem;
+    color: var(--login-muted);
+    font-size: 0.82rem;
+}
+
+.login-registro {
+    margin-top: 1.3rem;
+    color: var(--login-muted);
+    font-size: 0.83rem;
+    text-align: center;
+}
+
+.login-registro a {
+    color: var(--login-blue);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-registro a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+    .login-tarjeta {
+        min-height: 0;
+        flex-direction: column;
+    }
+
+    .login-lateral,
+    .login-contenido {
+        width: 100%;
+    }
+
+    .login-lateral {
+        min-height: 230px;
+    }
+
+    .login-decoracion {
+        margin-top: 1.2rem;
+    }
+}
