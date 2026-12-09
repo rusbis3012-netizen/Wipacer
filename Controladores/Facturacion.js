@@ -83,7 +83,7 @@ function mostrarDetalleFactura(factura) {
 function abrirEdicionFactura(factura) {
     return solicitarFacturacion(
         {},
-        `?factura=${encodeURIComponent(factura.id_factura)}`
+        `?factura=${encodeURIComponent(factura.id_factura)}`// 
     ).then(datos => {
         datosEdicionFactura = datos;
         const registro = datos.factura;

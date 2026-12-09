@@ -1,7 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
     const API_URL = "../Modelos/Bodegas.php";
+    //LIBRERIA : LEAFLET
 
-    const btnToggle = document.getElementById("btnToggleSidebar");
+    const btnToggle = document.getElementById("btnToggleSidebar"); 
     const sidebar = document.getElementById("sidebar");
     if (btnToggle && sidebar) {
         btnToggle.addEventListener("click", () => sidebar.classList.toggle("open"));
@@ -43,17 +44,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }).addTo(map);
 
     const marcadores = [];
-    function renderMapa(filtro = "todos") {
-        marcadores.forEach(m => map.removeLayer(m));
+    function renderMapa(filtro = "todos") { 
+        marcadores.forEach(m => map.removeLayer(m)); 
+         //removeLayer elimina una capa de una mapa 
         marcadores.length = 0;
 
         const puntos = [];
 
         if (filtro === "todos" || filtro === "bodega") {
-            bodegasLista.forEach((b, idx) => {
+            bodegasLista.forEach((b, idx) => { 
+                //b es el num de la direccion
+                //idx num de bodega
                 const coords = resolverCoordenadas(b, idx);
                 puntos.push(coords);
                 const marker = L.circleMarker(coords, {
+                    //circleMarker es un marcador circulas en una ubi espcific
                     radius: 10,
                     fillColor: "#3b82f6",
                     color: "#ffffff",
@@ -61,6 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     fillOpacity: 0.95
                 }).addTo(map);
 
+                //bindpopud asocia a una ventana emergente para mostrar los datos de la direcciom
                 marker.bindPopup(`
                     <strong>${escaparHTML(b.Nombre)}</strong><br>
                     <small>${escaparHTML(b.Direccion || "Sede registrada")}</small><br>
@@ -73,6 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
         if (puntos.length) map.fitBounds(puntos, { padding: [30, 30], maxZoom: 12 });
+        //fitBounds ajusta el zoom y la posicion del mapa dentro de un area visible
     }
 
     renderMapa();
