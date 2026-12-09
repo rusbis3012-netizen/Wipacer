@@ -8,7 +8,8 @@ require_once __DIR__ . "/Facturacion.php";
 function responder($estado, $datos)
 {
     http_response_code($estado);
-    echo json_encode($datos, JSON_UNESCAPED_UNICODE);
+    echo json_encode($datos, JSON_UNESCAPED_UNICODE); 
+    
 }
 
 if (!isset($_SESSION["IdUsuario"])) {
@@ -73,11 +74,11 @@ try {
 
     $accion = $datos["accion"] ?? "crear";
     if ($accion === "editar_completa") {
-        $idFactura = filter_var($datos["id_factura"] ?? null, FILTER_VALIDATE_INT, [
+        $idFactura = filter_var($datos["id_factura"] ?? null, FILTER_VALIDATE_INT, [ // Valida que el ID de la factura sea un entero positivo
             "options" => ["min_range" => 1]
         ]);
         if ($idFactura === false) {
-            throw new InvalidArgumentException("La factura seleccionada no es válida");
+            throw new InvalidArgumentException("La factura seleccionada no es válida"); // Lanza una excepción si el ID de la factura no es válido
         }
         $facturacion->actualizarFacturaCompleta(
             $idFactura,

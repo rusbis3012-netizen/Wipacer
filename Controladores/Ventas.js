@@ -149,7 +149,9 @@ async function cargarDatosVentas() {
         document.getElementById("estadoPagosPagadas").textContent = resultado.resumen.pagadas;
         document.getElementById("estadoPagosPendientes").textContent = resultado.resumen.pendientes;
         const porcentaje = resultado.resumen.total
-            ? Math.round((resultado.resumen.pagadas / resultado.resumen.total) * 100)
+            ? Math.round((resultado.resumen.pagadas / resultado.resumen.total) * 100) 
+            //math.round redondea el porcentaje de ventas pagadas al numero entero mas cercano
+            //(resultado.resumen.pagadas / resultado.resumen.total) * 100 la regla de tres para calcular el porcentaje de ventas pagadas
             : 0;
         document.getElementById("estadoPagosPorcentaje").textContent = `${porcentaje}%`;
         //actualiza el porcentaje de ventas pagadas

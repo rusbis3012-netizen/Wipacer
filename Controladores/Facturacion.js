@@ -342,6 +342,7 @@ async function cargarDetalleVenta(idVenta) {
         const resultado = await solicitarFacturacion(
             {},
             `?venta=${encodeURIComponent(idVenta)}` // Agrega el parámetro de consulta para obtener los datos de la venta seleccionada
+            //encodeURIComponent es una función que codifica un valor para que pueda ser usado en una URL, evitando problemas con caracteres especiales
         );
         const venta = resultado.venta;
 
@@ -435,13 +436,6 @@ function mostrarFacturas() {
         eliminar.textContent = "Eliminar";
         acciones.appendChild(eliminar);
 
-        const imprimir = document.createElement("button");
-        imprimir.type = "button";
-        imprimir.className = "btn btn-sm btn-outline-primary";
-        imprimir.dataset.idFactura = factura.id_factura;
-        imprimir.textContent = "Imprimir";
-        imprimir.setAttribute("aria-label", `Imprimir factura ${factura.numero_factura}`);
-        acciones.appendChild(imprimir);
         fila.appendChild(acciones);
         tablaFacturas.appendChild(fila);
     });
@@ -478,79 +472,6 @@ async function cargarFacturacion() {
     }
 }
 
-// Escapa caracteres especiales antes de insertar datos en el documento de impresión.
-function escaparHTML(valor) {
-    return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[caracter]);
-}
-
-// Genera una versión imprimible de la factura usando los datos actuales de la venta.
-async function imprimirFactura(factura) {
-    const ventana = window.open("", "_blank");
-    if (!ventana) {
-        mostrarMensaje("Permite las ventanas emergentes para imprimir la factura.");
-        return;
-    }
-
-    try {
-        // Solicita los datos completos de la venta asociada a la factura para imprimir
-        const resultado = await solicitarFacturacion(
-            {},
-            `?venta=${encodeURIComponent(factura.id_venta)}`
-        );
-        const venta = resultado.venta;
-        const conceptos = venta.detalles.map(detalle => `
-            <tr>
-                <td>${escaparHTML(detalle.codigo)}</td>
-                <td>${escaparHTML(detalle.descripcion)}</td>
-                <td class="numero">${escaparHTML(detalle.cantidad)}</td>
-                <td class="numero">${escaparHTML(formatoMoneda.format(Number(detalle.precio_unitario) || 0))}</td>
-                <td class="numero">${escaparHTML(formatoMoneda.format(Number(detalle.subtotal_linea) || 0))}</td>
-            </tr>`).join("");
-
-        ventana.document.write(`<!doctype html>
-            <html lang="es"><head><meta charset="utf-8">
-            <title>${escaparHTML(factura.numero_factura)}</title>
-            <style>
-                body{font:14px Arial,sans-serif;color:#243b53;margin:40px}
-                header{display:flex;justify-content:space-between;border-bottom:2px solid #4267d5;padding-bottom:16px}
-                h1{margin:0 0 8px}p{margin:5px 0}.datos{margin:24px 0}
-                table{width:100%;border-collapse:collapse;margin:24px 0}
-                th,td{border:1px solid #dce5ed;padding:9px;text-align:left}
-                th{background:#f2f6fa}.numero{text-align:right}
-                .total{margin-left:auto;width:280px}.total p{display:flex;justify-content:space-between}
-                @media print{body{margin:18mm}}
-            </style></head><body>
-            <header><div><h1>WIPACER</h1><p>Factura de venta · Registro interno</p></div>
-            <div><strong>${escaparHTML(factura.numero_factura)}</strong>
-            <p>Fecha: ${escaparHTML(formatearFecha(factura.fecha_emision))}</p>
-            <p>Estado: ${escaparHTML(factura.estado_dian)}</p></div></header>
-            <section class="datos"><p><strong>Cliente:</strong> ${escaparHTML(venta.cliente || "Cliente no registrado")}</p>
-            <p><strong>Documento:</strong> ${escaparHTML([venta.tipo_documento, venta.numero_documento].filter(Boolean).join(" "))}</p>
-            <p><strong>Venta:</strong> ${escaparHTML(venta.numero_venta)}</p>
-            <p><strong>Forma de pago:</strong> ${escaparHTML(venta.metodo_pago)}</p></section>
-            <table><thead><tr><th>Código</th><th>Descripción</th><th>Cantidad</th><th>Valor unitario</th><th>Subtotal</th></tr></thead>
-            <tbody>${conceptos}</tbody></table>
-            <section class="total"><p><span>Subtotal</span><strong>${escaparHTML(formatoMoneda.format(Number(venta.subtotal) || 0))}</strong></p>
-            <p><span>Impuestos</span><strong>${escaparHTML(formatoMoneda.format(Number(venta.impuesto) || 0))}</strong></p>
-            <p><span>Total</span><strong>${escaparHTML(formatoMoneda.format(Number(venta.total) || 0))}</strong></p></section>
-            ${factura.observaciones ? `<p><strong>Observaciones:</strong> ${escaparHTML(factura.observaciones)}</p>` : ""}
-            </body></html>`);
-        ventana.document.close();
-        ventana.focus();
-        ventana.setTimeout(() => ventana.print(), 250);
-    } catch (error) {
-        ventana.close();
-        console.error(error);
-        mostrarMensaje(error.message);
-    }
-}
-
 // Mantiene visible el detalle de la venta elegida y actualiza la lista al filtrar.
 ventaFactura.addEventListener("change", () => cargarDetalleVenta(ventaFactura.value));
 buscarFactura.addEventListener("input", mostrarFacturas);
@@ -584,7 +505,7 @@ formularioFactura.addEventListener("submit", async event => {
     }
 });
 
-// Gestiona las acciones de cada factura: ver, editar, eliminar o imprimir.
+// Gestiona las acciones de cada factura: ver, editar o eliminar.
 tablaFacturas.addEventListener("click", async event => {
     const boton = event.target.closest("button[data-id-factura]");
     if (!boton) return;
@@ -621,8 +542,6 @@ tablaFacturas.addEventListener("click", async event => {
         }
         return;
     }
-
-    await imprimirFactura(factura);
 });
 
 // Envía los cambios de la factura y su venta asociada al servidor.
