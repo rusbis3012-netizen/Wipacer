@@ -1,6 +1,14 @@
 const API_DOCUMENTACION = "../Modelos/Documentacion.php";
+const PREFIJOS_DOCUMENTO = {
+    "Carta de Renovación": "REN",
+    "Contrato": "CONTR",
+    "Contabilidad": "CONTAB",
+    "Contratista": "TERC"
+};
 let documentos = [];
+let empleadosRegistrados = [];
 let resumenDocumentacion = { total: 0, porRenovar: 0, vigentes: 0, operativos: 0 };
+let siguienteSecuenciaDocumento = 1;
 
 document.addEventListener("DOMContentLoaded", () => {
     establecerFechaPorDefecto();
@@ -41,15 +49,26 @@ function enlazarEventos() {
     document.getElementById("inputBuscarDoc").addEventListener("input", renderizarTabla);
     document.getElementById("filtroCategoria").addEventListener("change", renderizarTabla);
     document.getElementById("filtroEstado").addEventListener("change", renderizarTabla);
+    document.getElementById("docCategoria").addEventListener("change", () => {
+        actualizarCampoResponsable();
+        actualizarCodigoDocumento();
+    });
+    actualizarCampoResponsable();
+    actualizarCodigoDocumento();
+    document.getElementById("modalNuevoDocumento").addEventListener("show.bs.modal", () => {
+        cargarDocumentos().catch(error => mostrarEstadoFormulario(error.message, "danger"));
+    });
 
     document.getElementById("formNuevoDocumento").addEventListener("submit", async event => {
         event.preventDefault();
+        const formulario = event.currentTarget;
         ocultarEstado();
-        const boton = event.currentTarget.querySelector('button[type="submit"]');
+        ocultarEstadoFormulario();
+        const boton = formulario.querySelector('button[type="submit"]');
         boton.disabled = true;
 
-        const formulario = new FormData(event.currentTarget);
-        const datos = Object.fromEntries(formulario.entries());
+        const datosFormulario = new FormData(formulario);
+        const datos = Object.fromEntries(datosFormulario.entries());
         datos.accion = "crear";
 
         try {
@@ -63,13 +82,18 @@ function enlazarEventos() {
                 throw new Error(resultado.mensaje || "No se pudo guardar el documento");
             }
 
-            event.currentTarget.reset();
+            formulario.reset();
             establecerFechaPorDefecto();
-            bootstrap.Modal.getInstance(document.getElementById("modalNuevoDocumento"))?.hide();
+            actualizarCampoResponsable();
+            actualizarCodigoDocumento();
             await cargarDocumentos();
-            mostrarEstado(resultado.mensaje);
+            const modal = document.getElementById("modalNuevoDocumento");
+            modal.addEventListener("hidden.bs.modal", () => {
+                mostrarEstado(`${resultado.mensaje} Código asignado: ${resultado.codigo}`);
+            }, { once: true });
+            bootstrap.Modal.getOrCreateInstance(modal).hide();
         } catch (error) {
-            mostrarEstado(error.message, "danger");
+            mostrarEstadoFormulario(error.message, "danger");
         } finally {
             boton.disabled = false;
         }
@@ -108,6 +132,60 @@ function enlazarEventos() {
     });
 }
 
+function mostrarEstadoFormulario(mensaje, tipo = "success") {
+    const estado = document.getElementById("estadoFormularioDocumento");
+    estado.textContent = mensaje;
+    estado.className = `alert alert-${tipo} mb-3`;
+}
+
+function ocultarEstadoFormulario() {
+    const estado = document.getElementById("estadoFormularioDocumento");
+    estado.textContent = "";
+    estado.className = "alert d-none mb-3";
+}
+
+function actualizarCodigoDocumento() {
+    const categoria = document.getElementById("docCategoria").value;
+    const prefijo = PREFIJOS_DOCUMENTO[categoria];
+    const secuencia = String(siguienteSecuenciaDocumento).padStart(4, "0");
+    document.getElementById("docCodigo").value = `${prefijo}-${secuencia}`;
+    document.getElementById("docCodigoAyuda").textContent =
+        "Vista previa; el código definitivo se confirma al guardar.";
+}
+
+function actualizarCampoResponsable() {
+    const esCartaRenovacion = document.getElementById("docCategoria").value === "Carta de Renovación";
+    const selectorEmpleado = document.getElementById("docEmpleado");
+    const responsableTexto = document.getElementById("docResponsable");
+
+    document.getElementById("docEmpleadoResponsableContenedor").classList.toggle("d-none", !esCartaRenovacion);
+    document.getElementById("docResponsableTextoContenedor").classList.toggle("d-none", esCartaRenovacion);
+    selectorEmpleado.disabled = !esCartaRenovacion;
+    selectorEmpleado.required = esCartaRenovacion;
+    responsableTexto.disabled = esCartaRenovacion;
+    responsableTexto.required = !esCartaRenovacion;
+}
+
+function nombreCompletoEmpleado(empleado) {
+    return `${empleado.nombres || ""} ${empleado.apellidos || ""}`.trim();
+}
+
+function renderizarEmpleadosRegistrados() {
+    const selector = document.getElementById("docEmpleado");
+    const empleadoSeleccionado = selector.value;
+    selector.replaceChildren(new Option("Selecciona un empleado registrado", ""));
+
+    empleadosRegistrados.forEach(empleado => {
+        selector.add(new Option(nombreCompletoEmpleado(empleado), empleado.id));
+    });
+
+    if (empleadosRegistrados.length === 0) {
+        selector.options[0].textContent = "No hay empleados registrados";
+    } else if (empleadosRegistrados.some(empleado => String(empleado.id) === empleadoSeleccionado)) {
+        selector.value = empleadoSeleccionado;
+    }
+}
+
 async function cargarDocumentos() {
     const respuesta = await fetch(API_DOCUMENTACION);
     const resultado = await respuesta.json();
@@ -116,7 +194,17 @@ async function cargarDocumentos() {
     }
 
     documentos = Array.isArray(resultado.documentos) ? resultado.documentos : [];
+    if (!Array.isArray(resultado.empleados)) {
+        throw new Error("No se pudo cargar el directorio de empleados registrados");
+    }
+    empleadosRegistrados = resultado.empleados;
+    renderizarEmpleadosRegistrados();
+    siguienteSecuenciaDocumento = Number(resultado.siguienteSecuencia);
+    if (!Number.isInteger(siguienteSecuenciaDocumento) || siguienteSecuenciaDocumento < 1) {
+        throw new Error("No se pudo obtener el siguiente código de documento");
+    }
     resumenDocumentacion = resultado.kpis || resumenDocumentacion;
+    actualizarCodigoDocumento();
     renderizarTodo();
 }
 

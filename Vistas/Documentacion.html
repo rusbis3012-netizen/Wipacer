@@ -202,11 +202,13 @@
                 </div>
                 <form id="formNuevoDocumento">
                     <div class="modal-body">
+                        <div id="estadoFormularioDocumento" class="alert d-none mb-3" role="alert" aria-live="assertive"></div>
                         <div class="row g-3">
                             <div class="col-md-4">
                                 <label class="form-label small fw-semibold">Código</label>
-                                <input type="text" name="codigo" id="docCodigo" class="form-control"
-                                    placeholder="DOC-2026-005" required>
+                                <input type="text" id="docCodigo" class="form-control"
+                                    placeholder="Se asigna al guardar" readonly>
+                                <small id="docCodigoAyuda" class="form-text text-muted">Código automático; numeración global.</small>
                             </div>
                             <div class="col-md-8">
                                 <label class="form-label small fw-semibold">Título / Asunto del documento</label>
@@ -223,9 +225,17 @@
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Empleado o Contratista asociado</label>
-                                <input type="text" name="responsable" id="docResponsable" class="form-control"
+                                <div id="docEmpleadoResponsableContenedor" class="d-none">
+                                    <label for="docEmpleado" class="form-label small fw-semibold">Empleado registrado</label>
+                                    <select name="idEmpleado" id="docEmpleado" class="form-select" disabled>
+                                        <option value="">Cargando empleados registrados...</option>
+                                    </select>
+                                </div>
+                                <div id="docResponsableTextoContenedor">
+                                    <label for="docResponsable" class="form-label small fw-semibold">Empleado o Contratista asociado</label>
+                                    <input type="text" name="responsable" id="docResponsable" class="form-control"
                                     placeholder="Ej. Carlos Gómez / Logística Boyacá SAS" required>
+                                </div>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label small fw-semibold">Fecha de emisión</label>
@@ -277,7 +287,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../Controladores/Documentacion.js"></script>
+    <script src="../Controladores/Documentacion.js?v=2026121003"></script>
 </body>
 
 </html>

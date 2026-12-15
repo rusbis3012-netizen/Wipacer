@@ -9,6 +9,33 @@ function responderDocumentacion($estado, array $datos)
     exit;
 }
 
+function obtenerNombreEmpleadoRegistrado(PDO $pdo, $idEmpleado)
+{
+    $id = filter_var($idEmpleado, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($id === false) {
+        responderDocumentacion(400, [
+            'success' => false,
+            'mensaje' => 'Selecciona un empleado registrado para la carta de renovación'
+        ]);
+    }
+
+    $consulta = $pdo->prepare("
+        SELECT TRIM(CONCAT(nombres, ' ', apellidos))
+        FROM empleados
+        WHERE id_empleado = :id
+    ");
+    $consulta->execute([':id' => $id]);
+    $nombre = $consulta->fetchColumn();
+    if ($nombre === false || trim((string) $nombre) === '') {
+        responderDocumentacion(400, [
+            'success' => false,
+            'mensaje' => 'El empleado seleccionado no está registrado'
+        ]);
+    }
+
+    return trim((string) $nombre);
+}
+
 if (!isset($_SESSION['IdUsuario'])) {
     responderDocumentacion(401, ['success' => false, 'mensaje' => 'Debes iniciar sesión']);
 }
@@ -43,10 +70,26 @@ try {
                 SUM(CASE WHEN categoria IN ('Contratista', 'Contabilidad') THEN 1 ELSE 0 END) AS operativos
             FROM documentos
         ")->fetch();
+        $empleados = $pdo->query("
+            SELECT id_empleado AS id, nombres, apellidos
+            FROM empleados
+            ORDER BY apellidos, nombres
+        ")->fetchAll();
+        $siguienteSecuencia = $pdo->query("
+            SELECT AUTO_INCREMENT
+            FROM information_schema.TABLES
+            WHERE TABLE_SCHEMA = DATABASE()
+                AND TABLE_NAME = 'documentos'
+        ")->fetchColumn();
+        if ($siguienteSecuencia === false || $siguienteSecuencia === null) {
+            throw new RuntimeException('No se pudo obtener la secuencia de documentos');
+        }
 
         responderDocumentacion(200, [
             'success' => true,
             'documentos' => $documentos,
+            'empleados' => $empleados,
+            'siguienteSecuencia' => (int) $siguienteSecuencia,
             'kpis' => [
                 'total' => (int) $kpis['total'],
                 'porRenovar' => (int) $kpis['porRenovar'],
@@ -66,10 +109,11 @@ try {
     }
 
     if (($datos['accion'] ?? '') === 'crear') {
-        $codigo = trim((string) ($datos['codigo'] ?? ''));
         $titulo = trim((string) ($datos['titulo'] ?? ''));
         $categoria = trim((string) ($datos['categoria'] ?? ''));
-        $responsable = trim((string) ($datos['responsable'] ?? ''));
+        $responsable = $categoria === 'Carta de Renovación'
+            ? obtenerNombreEmpleadoRegistrado($pdo, $datos['idEmpleado'] ?? null)
+            : trim((string) ($datos['responsable'] ?? ''));
         $fechaEmision = trim((string) ($datos['fechaEmision'] ?? ''));
         $fechaVencimiento = trim((string) ($datos['fechaVencimiento'] ?? ''));
         $estado = trim((string) ($datos['estado'] ?? 'Vigente'));
@@ -84,7 +128,7 @@ try {
             return function_exists('mb_strlen') ? mb_strlen($valor, 'UTF-8') : strlen($valor);
         };
 
-        if ($codigo === '' || $longitud($codigo) > 50 || $titulo === '' || $longitud($titulo) > 150 ||
+        if ($titulo === '' || $longitud($titulo) > 150 ||
             !in_array($categoria, $categorias, true) || $responsable === '' || $longitud($responsable) > 150 ||
             !$esFechaValida($fechaEmision) ||
             ($fechaVencimiento !== '' && !$esFechaValida($fechaVencimiento)) ||
@@ -102,6 +146,14 @@ try {
             'Contratista' => 'Certificado',
             'Carta de Renovación' => 'Otro'
         ];
+        $prefijosDocumento = [
+            'Carta de Renovación' => 'REN',
+            'Contrato' => 'CONTR',
+            'Contabilidad' => 'CONTAB',
+            'Contratista' => 'TERC'
+        ];
+        $pdo->beginTransaction();
+        $codigoTemporal = 'TMP-' . bin2hex(random_bytes(16));
         $insertar = $pdo->prepare("
             INSERT INTO documentos (
                 codigo_documento, titulo, tipo_documento, categoria, responsable,
@@ -112,7 +164,7 @@ try {
             )
         ");
         $insertar->execute([
-            ':codigo' => $codigo,
+            ':codigo' => $codigoTemporal,
             ':titulo' => $titulo,
             ':tipo' => $tiposDocumento[$categoria],
             ':categoria' => $categoria,
@@ -123,8 +175,24 @@ try {
             ':notas' => $notas !== '' ? $notas : null,
             ':usuario' => $_SESSION['IdUsuario']
         ]);
+        $idDocumento = (int) $pdo->lastInsertId();
+        $codigo = $prefijosDocumento[$categoria] . '-' . str_pad((string) $idDocumento, 4, '0', STR_PAD_LEFT);
+        $actualizarCodigo = $pdo->prepare('
+            UPDATE documentos
+            SET codigo_documento = :codigo
+            WHERE id_documento = :id
+        ');
+        $actualizarCodigo->execute([
+            ':codigo' => $codigo,
+            ':id' => $idDocumento
+        ]);
+        $pdo->commit();
 
-        responderDocumentacion(201, ['success' => true, 'mensaje' => 'Documento registrado correctamente']);
+        responderDocumentacion(201, [
+            'success' => true,
+            'mensaje' => 'Documento registrado correctamente',
+            'codigo' => $codigo
+        ]);
     }
 
     if (($datos['accion'] ?? '') === 'eliminar') {
@@ -144,12 +212,18 @@ try {
 
     responderDocumentacion(400, ['success' => false, 'mensaje' => 'Acción no válida']);
 } catch (PDOException $error) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     error_log($error->getMessage());
     if ($error->getCode() === '23000') {
         responderDocumentacion(409, ['success' => false, 'mensaje' => 'Ese código de documento ya está registrado']);
     }
     responderDocumentacion(500, ['success' => false, 'mensaje' => 'No se pudo guardar la documentación']);
 } catch (Throwable $error) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     error_log($error->getMessage());
     responderDocumentacion(500, ['success' => false, 'mensaje' => 'No se pudo procesar la solicitud']);
 }
