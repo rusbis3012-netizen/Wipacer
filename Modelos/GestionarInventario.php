@@ -159,6 +159,81 @@ try {
         responderInventario(201, ['success' => true, 'mensaje' => 'Producto agregado al inventario']);
     }
 
+    if (($datos['accion'] ?? '') === 'editar') {
+        $idProducto = filter_var($datos['id_producto'] ?? null, FILTER_VALIDATE_INT);
+        $nombre = trim((string) ($datos['nombre_producto'] ?? ''));
+        $codigo = trim((string) ($datos['codigo_sku'] ?? ''));
+        $categoria = trim((string) ($datos['categoria'] ?? ''));
+        $descripcion = trim((string) ($datos['descripcion'] ?? ''));
+        $idBodega = filter_var($datos['id_bodega'] ?? null, FILTER_VALIDATE_INT);
+        $stock = filter_var($datos['stock_actual'] ?? null, FILTER_VALIDATE_INT);
+        $stockMinimo = filter_var($datos['stock_minimo'] ?? null, FILTER_VALIDATE_INT);
+        $precioCompra = $datos['precio_compra'] ?? null;
+        $precioVenta = $datos['precio_venta'] ?? null;
+
+        if ($idProducto === false || $idProducto <= 0 || $nombre === '' || $codigo === '' ||
+            $idBodega === false || $idBodega <= 0 || $stock === false || $stock < 0 ||
+            $stockMinimo === false || $stockMinimo < 0 ||
+            !is_numeric($precioCompra) || !is_numeric($precioVenta)) {
+            responderInventario(400, ['success' => false, 'mensaje' => 'Revisa los datos del producto']);
+        }
+
+        $estado = $stock > 0 ? 'Disponible' : 'Agotado';
+        $actualizar = $pdo->prepare("
+            UPDATE productos SET
+                codigo_sku = :codigo,
+                nombre_producto = :nombre,
+                descripcion = :descripcion,
+                categoria = :categoria,
+                precio_compra = :precio_compra,
+                precio_venta = :precio_venta,
+                stock_actual = :stock,
+                stock_minimo = :stock_minimo,
+                id_bodega = :bodega,
+                estado = :estado
+            WHERE id_producto = :id
+        ");
+        $actualizar->execute([
+            ':codigo' => $codigo,
+            ':nombre' => $nombre,
+            ':descripcion' => $descripcion !== '' ? $descripcion : null,
+            ':categoria' => $categoria !== '' ? $categoria : null,
+            ':precio_compra' => $precioCompra,
+            ':precio_venta' => $precioVenta,
+            ':stock' => $stock,
+            ':stock_minimo' => $stockMinimo,
+            ':bodega' => $idBodega,
+            ':estado' => $estado,
+            ':id' => $idProducto
+        ]);
+        if (!$actualizar->rowCount()) {
+            responderInventario(404, ['success' => false, 'mensaje' => 'El producto no existe']);
+        }
+        responderInventario(200, ['success' => true, 'mensaje' => 'Producto actualizado']);
+    }
+
+    if (($datos['accion'] ?? '') === 'eliminar') {
+        $idProducto = filter_var($datos['id_producto'] ?? null, FILTER_VALIDATE_INT);
+        if ($idProducto === false || $idProducto <= 0) {
+            responderInventario(400, ['success' => false, 'mensaje' => 'El producto seleccionado no es válido']);
+        }
+
+        $referencias = $pdo->prepare("
+            SELECT COUNT(*) FROM detalle_ventas WHERE id_producto = :id
+        ");
+        $referencias->execute([':id' => $idProducto]);
+        if ((int) $referencias->fetchColumn() > 0) {
+            responderInventario(409, ['success' => false, 'mensaje' => 'No se puede eliminar un producto asociado a ventas']);
+        }
+
+        $eliminar = $pdo->prepare("DELETE FROM productos WHERE id_producto = :id");
+        $eliminar->execute([':id' => $idProducto]);
+        if (!$eliminar->rowCount()) {
+            responderInventario(404, ['success' => false, 'mensaje' => 'El producto no existe']);
+        }
+        responderInventario(200, ['success' => true, 'mensaje' => 'Producto eliminado']);
+    }
+
     if (($datos['accion'] ?? '') === 'ajustar_stock') {
         $idProducto = filter_var($datos['id_producto'] ?? null, FILTER_VALIDATE_INT);
         $cantidad = filter_var($datos['cantidad'] ?? null, FILTER_VALIDATE_INT);

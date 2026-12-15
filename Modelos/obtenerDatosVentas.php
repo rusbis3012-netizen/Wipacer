@@ -13,6 +13,57 @@ require_once __DIR__ . '/../Config/Conexion.php';
 try {
     $pdo = (new Conexion())->conectar();
 
+    if (isset($_GET["id"])) {
+        $idVenta = filter_var($_GET["id"], FILTER_VALIDATE_INT);
+        if ($idVenta === false || $idVenta <= 0) {
+            http_response_code(400);
+            echo json_encode(["success" => false, "mensaje" => "La venta seleccionada no es válida"]);
+            exit;
+        }
+        $consulta = $pdo->prepare("
+            SELECT
+                v.id_venta,
+                v.numero_venta,
+                v.id_cliente,
+                v.fecha_venta,
+                v.estado,
+                v.metodo_pago,
+                v.subtotal,
+                v.impuesto,
+                v.total,
+                COALESCE(c.nombre_razon_social, 'Cliente eliminado') AS cliente
+            FROM ventas v
+            LEFT JOIN clientes c ON c.id_cliente = v.id_cliente
+            WHERE v.id_venta = :id
+        ");
+        $consulta->execute([":id" => $idVenta]);
+        $venta = $consulta->fetch();
+        if (!$venta) {
+            http_response_code(404);
+            echo json_encode(["success" => false, "mensaje" => "La venta no existe"]);
+            exit;
+        }
+        $consultaDetalles = $pdo->prepare("
+            SELECT
+                d.id_detalle,
+                d.id_producto,
+                d.id_servicio,
+                d.cantidad,
+                d.precio_unitario,
+                d.subtotal_linea,
+                p.nombre_producto AS producto,
+                p.stock_actual AS stock
+            FROM detalle_ventas d
+            LEFT JOIN productos p ON p.id_producto = d.id_producto
+            WHERE d.id_venta = :id
+            ORDER BY d.id_detalle
+        ");
+        $consultaDetalles->execute([":id" => $idVenta]);
+        $venta["detalles"] = $consultaDetalles->fetchAll();
+        echo json_encode(["success" => true, "venta" => $venta], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     $clientes = $pdo->query("
         SELECT id_cliente AS IdCliente, nombre_razon_social AS Nombre
         FROM clientes

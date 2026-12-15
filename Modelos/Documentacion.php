@@ -195,6 +195,56 @@ try {
         ]);
     }
 
+    if (($datos['accion'] ?? '') === 'editar') {
+        $id = filter_var($datos['id'] ?? null, FILTER_VALIDATE_INT);
+        $titulo = trim((string) ($datos['titulo'] ?? ''));
+        $categoria = trim((string) ($datos['categoria'] ?? ''));
+        $responsable = $categoria === 'Carta de Renovación'
+            ? obtenerNombreEmpleadoRegistrado($pdo, $datos['idEmpleado'] ?? null)
+            : trim((string) ($datos['responsable'] ?? ''));
+        $fechaEmision = trim((string) ($datos['fechaEmision'] ?? ''));
+        $fechaVencimiento = trim((string) ($datos['fechaVencimiento'] ?? ''));
+        $estado = trim((string) ($datos['estado'] ?? ''));
+        $notas = trim((string) ($datos['notas'] ?? ''));
+        $categorias = ['Carta de Renovación', 'Contrato', 'Contabilidad', 'Contratista'];
+        $estados = ['Vigente', 'Por renovar', 'En revisión', 'Archivado'];
+
+        if ($id === false || $id <= 0 || $titulo === '' || $responsable === '' ||
+            !in_array($categoria, $categorias, true) || !in_array($estado, $estados, true)) {
+            responderDocumentacion(400, ['success' => false, 'mensaje' => 'Revisa los datos del documento']);
+        }
+
+        $actualizar = $pdo->prepare("
+            UPDATE documentos SET
+                titulo = :titulo,
+                categoria = :categoria,
+                responsable = :responsable,
+                fecha_emision = :emision,
+                fecha_vencimiento = :vencimiento,
+                estado = :estado,
+                notas = :notas
+            WHERE id_documento = :id
+        ");
+        $actualizar->execute([
+            ':titulo' => $titulo,
+            ':categoria' => $categoria,
+            ':responsable' => $responsable,
+            ':emision' => $fechaEmision,
+            ':vencimiento' => $fechaVencimiento !== '' ? $fechaVencimiento : null,
+            ':estado' => $estado,
+            ':notas' => $notas !== '' ? $notas : null,
+            ':id' => $id
+        ]);
+        if ($actualizar->rowCount() === 0) {
+            $verificar = $pdo->prepare('SELECT 1 FROM documentos WHERE id_documento = :id');
+            $verificar->execute([':id' => $id]);
+            if (!$verificar->fetchColumn()) {
+                responderDocumentacion(404, ['success' => false, 'mensaje' => 'El documento no existe']);
+            }
+        }
+        responderDocumentacion(200, ['success' => true, 'mensaje' => 'Documento actualizado']);
+    }
+
     if (($datos['accion'] ?? '') === 'eliminar') {
         $id = filter_var($datos['id'] ?? null, FILTER_VALIDATE_INT);
         if ($id === false || $id <= 0) {

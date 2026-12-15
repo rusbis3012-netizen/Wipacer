@@ -86,7 +86,8 @@ body {
 
 
 /* Fondo que aparece detrás del formulario */
-#modalVenta {
+#modalVenta,
+.modal-ventas-overlay {
     display: none;
     position: fixed;
     inset: 0;

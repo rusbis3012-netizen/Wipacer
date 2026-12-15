@@ -24,6 +24,7 @@ try {
                 b.nombre_bodega AS Nombre,
                 b.ubicacion AS Direccion,
                 COALESCE(CONCAT(e.nombres, ' ', e.apellidos), '') AS Responsable,
+                b.id_responsable AS IdResponsable,
                 b.estado AS Estado
             FROM bodegas b
             LEFT JOIN empleados e ON e.id_empleado = b.id_responsable
@@ -140,6 +141,55 @@ try {
         ]);
 
         responderBodegas(201, ['ok' => true, 'mensaje' => 'Bodega creada correctamente']);
+    }
+
+    if ($accion === 'editar_bodega') {
+        $id = filter_var($_POST['id_bodega'] ?? null, FILTER_VALIDATE_INT);
+        $nombre = trim((string) ($_POST['nombre'] ?? ''));
+        $direccion = trim((string) ($_POST['direccion'] ?? ''));
+        $responsable = $_POST['responsable'] ?? '';
+        $idResponsable = $responsable === '' ? null : filter_var($responsable, FILTER_VALIDATE_INT);
+
+        if ($id === false || $id <= 0 || $nombre === '' || $direccion === '' ||
+            ($responsable !== '' && ($idResponsable === false || $idResponsable <= 0))) {
+            responderBodegas(400, ['ok' => false, 'error' => 'Revisa los datos de la bodega']);
+        }
+
+        $actualizar = $pdo->prepare("
+            UPDATE bodegas
+            SET nombre_bodega = :nombre, ubicacion = :direccion, id_responsable = :responsable
+            WHERE id_bodega = :id AND estado = 'Activa'
+        ");
+        $actualizar->execute([
+            ':nombre' => $nombre,
+            ':direccion' => $direccion,
+            ':responsable' => $idResponsable,
+            ':id' => $id
+        ]);
+        if (!$actualizar->rowCount()) {
+            responderBodegas(404, ['ok' => false, 'error' => 'La bodega no existe']);
+        }
+        responderBodegas(200, ['ok' => true, 'mensaje' => 'Bodega actualizada correctamente']);
+    }
+
+    if ($accion === 'eliminar_bodega') {
+        $id = filter_var($_POST['id_bodega'] ?? null, FILTER_VALIDATE_INT);
+        if ($id === false || $id <= 0) {
+            responderBodegas(400, ['ok' => false, 'error' => 'La bodega seleccionada no es válida']);
+        }
+
+        $productos = $pdo->prepare("SELECT COUNT(*) FROM productos WHERE id_bodega = :id");
+        $productos->execute([':id' => $id]);
+        if ((int) $productos->fetchColumn() > 0) {
+            responderBodegas(409, ['ok' => false, 'error' => 'No se puede eliminar una bodega con productos asociados']);
+        }
+
+        $eliminar = $pdo->prepare("DELETE FROM bodegas WHERE id_bodega = :id");
+        $eliminar->execute([':id' => $id]);
+        if (!$eliminar->rowCount()) {
+            responderBodegas(404, ['ok' => false, 'error' => 'La bodega no existe']);
+        }
+        responderBodegas(200, ['ok' => true, 'mensaje' => 'Bodega eliminada correctamente']);
     }
 
     if ($accion === 'registrar_movimiento') {

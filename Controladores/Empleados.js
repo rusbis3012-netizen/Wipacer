@@ -130,6 +130,12 @@ function renderizarEmpleados() {
 
         const acciones = document.createElement("td");
         acciones.appendChild(crearBotonAccion(
+            "bi bi-eye",
+            "Ver empleado",
+            "btn-outline-secondary",
+            empleado.IdEmpleado
+        ));
+        acciones.appendChild(crearBotonAccion(
             "bi bi-pencil-square",
             "btn-outline-primary",
             "Editar empleado",
@@ -188,6 +194,17 @@ listaEmpleados.addEventListener("click", async event => {
     const idEmpleado = boton.dataset.idEmpleado;
     const empleado = empleados.find(item => String(item.IdEmpleado) === String(idEmpleado));
     if (!empleado) return;
+
+    if (boton.title === "Ver empleado") {
+        window.alert(
+            `Empleado: ${empleado.Nombres} ${empleado.Apellidos}\n` +
+            `Documento: ${empleado.Documento}\n` +
+            `Cargo: ${empleado.Cargo}\n` +
+            `Teléfono: ${empleado.Telefono || "No registrado"}\n` +
+            `Estado: ${empleado.Estado}`
+        );
+        return;
+    }
 
     if (boton.title === "Editar empleado") {
         empleadoEnEdicion = idEmpleado;
